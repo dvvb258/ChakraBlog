@@ -29,6 +29,12 @@ jobs:
       - name: Build (Warnings as Errors)
         run: dotnet build ChakraCore.slnx --no-restore --configuration Release
 
+      - name: Install CJK fonts for PDF tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fontconfig
+          fc-cache -f
+
       - name: Test
         run: dotnet test ChakraCore.slnx --no-build --configuration Release --verbosity normal
 
