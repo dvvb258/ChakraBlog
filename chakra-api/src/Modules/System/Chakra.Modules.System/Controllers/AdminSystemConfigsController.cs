@@ -39,7 +39,7 @@ public sealed class AdminSystemConfigsController(ISender sender) : BaseApiContro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Paged list of configuration DTOs.</returns>
     [HttpGet]
-    [RequirePermission(PlatformPermissions.ConfigView)]
+    [RequirePermission(SystemPermissions.ConfigView)]
     public async Task<IActionResult> GetPaged(
         [FromQuery] string? group,
         [FromQuery] string? keyword,
@@ -56,7 +56,7 @@ public sealed class AdminSystemConfigsController(ISender sender) : BaseApiContro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Updated configuration DTO.</returns>
     [HttpPut("{key}")]
-    [RequirePermission(PlatformPermissions.ConfigManage)]
+    [RequirePermission(SystemPermissions.ConfigManage)]
     public async Task<IActionResult> Upsert(
         [FromRoute] string key,
         [FromBody] UpsertSystemConfigBody body,
@@ -82,7 +82,7 @@ public sealed class AdminSystemConfigsController(ISender sender) : BaseApiContro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpDelete("{key}")]
-    [RequirePermission(PlatformPermissions.ConfigManage)]
+    [RequirePermission(SystemPermissions.ConfigManage)]
     public async Task<IActionResult> Delete([FromRoute] string key, CancellationToken cancellationToken)
         => FromResult(await sender.Send(new DeleteSystemConfigCommand(key), cancellationToken));
 }

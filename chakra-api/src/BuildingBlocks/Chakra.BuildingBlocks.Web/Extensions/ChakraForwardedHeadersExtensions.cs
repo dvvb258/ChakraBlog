@@ -8,7 +8,7 @@ namespace Chakra.BuildingBlocks.Web.Extensions;
 /// <summary>
 /// Configures reverse-proxy forwarded headers (<c>X-Forwarded-For</c> and <c>X-Forwarded-Proto</c>).
 /// </summary>
-public static class ForwardedHeadersSetup
+public static class ChakraForwardedHeadersExtensions
 {
     private static readonly string[] DefaultPrivateCidrs =
     [

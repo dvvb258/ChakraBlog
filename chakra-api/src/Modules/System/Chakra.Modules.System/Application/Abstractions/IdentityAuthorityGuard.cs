@@ -41,7 +41,7 @@ internal static class IdentityAuthorityGuard
         bool isSystem,
         CancellationToken cancellationToken)
     {
-        if (string.Equals(roleCode, IdentityRoleCodes.SuperAdmin, StringComparison.Ordinal))
+        if (string.Equals(roleCode, SystemRoleCodes.SuperAdmin, StringComparison.Ordinal))
         {
             return Result.Failure("SYSTEM.SYSTEM_ROLE_LOCKED", "The built-in super_admin role cannot be modified.");
         }
@@ -60,7 +60,7 @@ internal static class IdentityAuthorityGuard
         bool isSystem,
         IReadOnlySet<string> callerPermissions)
     {
-        if (string.Equals(roleCode, IdentityRoleCodes.SuperAdmin, StringComparison.Ordinal))
+        if (string.Equals(roleCode, SystemRoleCodes.SuperAdmin, StringComparison.Ordinal))
         {
             return Result.Failure("SYSTEM.SYSTEM_ROLE_LOCKED", "The built-in super_admin role cannot be modified.");
         }
@@ -96,7 +96,7 @@ internal static class IdentityAuthorityGuard
             return Result.NotFound("SYSTEM.ROLE_NOT_FOUND", "One or more specified roles do not exist.");
         }
 
-        if (roles.Any(r => string.Equals(r.Code, IdentityRoleCodes.SuperAdmin, StringComparison.Ordinal)))
+        if (roles.Any(r => string.Equals(r.Code, SystemRoleCodes.SuperAdmin, StringComparison.Ordinal)))
         {
             if (!IsSuperAdminCaller(callerPermissions))
             {

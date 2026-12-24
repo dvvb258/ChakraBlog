@@ -39,7 +39,7 @@ public sealed class UsersReportProvider(
     public string ReportKey => Definition.Key;
 
     /// <inheritdoc />
-    public string? RequiredPermission => IdentityPermissions.UserView;
+    public string? RequiredPermission => SystemPermissions.UserView;
 
     /// <inheritdoc />
     public async Task<ReportDocument> BuildAsync(ReportRequest request, CancellationToken cancellationToken)

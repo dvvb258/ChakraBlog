@@ -51,7 +51,7 @@ public class Program
         if (!migrateOnly)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(options =>
-                ForwardedHeadersSetup.Configure(options, builder.Configuration));
+                ChakraForwardedHeadersExtensions.Configure(options, builder.Configuration));
 
             corsEnabled = builder.Services.AddHostCors(builder.Configuration);
             builder.Services.AddHostRateLimiting();

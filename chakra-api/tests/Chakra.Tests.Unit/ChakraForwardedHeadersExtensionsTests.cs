@@ -11,12 +11,12 @@ using Xunit;
 
 namespace Chakra.Tests.Unit;
 
-public class ForwardedHeadersSetupTests
+public class ChakraForwardedHeadersExtensionsTests
 {
     private static ForwardedHeadersMiddleware CreateMiddleware(IConfiguration configuration, RequestDelegate? terminal = null)
     {
         var options = new ForwardedHeadersOptions();
-        ForwardedHeadersSetup.Configure(options, configuration);
+        ChakraForwardedHeadersExtensions.Configure(options, configuration);
         return new ForwardedHeadersMiddleware(
             terminal ?? (_ => Task.CompletedTask),
             NullLoggerFactory.Instance,

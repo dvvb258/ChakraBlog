@@ -44,7 +44,7 @@ public sealed class AdminUsersController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Paged list of user items.</returns>
     [HttpGet]
-    [RequirePermission(IdentityPermissions.UserView)]
+    [RequirePermission(SystemPermissions.UserView)]
     public async Task<IActionResult> GetPaged(
         [FromQuery] string? keyword = null,
         [FromQuery] bool? isActive = null,
@@ -59,7 +59,7 @@ public sealed class AdminUsersController(ISender sender) : BaseApiController
     /// <returns>Created user summary DTO.</returns>
     [HttpPost]
     [Idempotent]
-    [RequirePermission(IdentityPermissions.UserManage)]
+    [RequirePermission(SystemPermissions.UserManage)]
     public async Task<IActionResult> Create([FromBody] CreateUserBody body, CancellationToken cancellationToken)
         => FromResult(await sender.Send(
             new CreateUserCommand(body.Username, body.Password, body.Nickname, body.Email, body.Avatar, body.IsSuperAdmin, body.RoleIds),
@@ -71,7 +71,7 @@ public sealed class AdminUsersController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Updated user summary DTO.</returns>
     [HttpPut("{id:long}")]
-    [RequirePermission(IdentityPermissions.UserManage)]
+    [RequirePermission(SystemPermissions.UserManage)]
     public async Task<IActionResult> Update(
         [FromRoute] long id,
         [FromBody] UpdateUserBody body,
@@ -86,7 +86,7 @@ public sealed class AdminUsersController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpPut("{id:long}/roles")]
-    [RequirePermission(IdentityPermissions.UserManage)]
+    [RequirePermission(SystemPermissions.UserManage)]
     public async Task<IActionResult> SetRoles(
         [FromRoute] long id,
         [FromBody] SetUserRolesBody body,
@@ -98,7 +98,7 @@ public sealed class AdminUsersController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpDelete("{id:long}")]
-    [RequirePermission(IdentityPermissions.UserManage)]
+    [RequirePermission(SystemPermissions.UserManage)]
     public async Task<IActionResult> Delete([FromRoute] long id, CancellationToken cancellationToken)
         => FromResult(await sender.Send(new DeleteUserCommand(id), cancellationToken));
 }

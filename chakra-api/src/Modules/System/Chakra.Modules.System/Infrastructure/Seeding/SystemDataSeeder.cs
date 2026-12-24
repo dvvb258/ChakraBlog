@@ -99,26 +99,26 @@ public sealed class SystemDataSeeder : IDataSeeder
 
     private async Task<long> EnsureBuiltInRolesAsync(CancellationToken cancellationToken)
     {
-        var codes = new[] { IdentityRoleCodes.SuperAdmin, IdentityRoleCodes.User };
+        var codes = new[] { SystemRoleCodes.SuperAdmin, SystemRoleCodes.User };
         var existing = await _dbContext.Roles
             .Where(r => codes.Contains(r.Code))
             .ToListAsync(cancellationToken);
 
-        var superRole = existing.FirstOrDefault(r => r.Code == IdentityRoleCodes.SuperAdmin);
+        var superRole = existing.FirstOrDefault(r => r.Code == SystemRoleCodes.SuperAdmin);
         if (superRole is null)
         {
             superRole = Role.Create(
-                IdentityRoleCodes.SuperAdmin,
+                SystemRoleCodes.SuperAdmin,
                 "Super Administrator",
                 "Built-in unrestricted system administrator role.",
                 isSystem: true);
             _dbContext.Roles.Add(superRole);
         }
 
-        if (existing.All(r => r.Code != IdentityRoleCodes.User))
+        if (existing.All(r => r.Code != SystemRoleCodes.User))
         {
             _dbContext.Roles.Add(Role.Create(
-                IdentityRoleCodes.User,
+                SystemRoleCodes.User,
                 "Standard User",
                 "Default authenticated user role.",
                 isSystem: true));

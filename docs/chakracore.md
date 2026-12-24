@@ -83,7 +83,7 @@ ChakraCore/
     │   ├── Modules/
     │   │   ├── System/                            # [Order = 10, Schema = system, IsCore = true]
     │   │   │   ├── Chakra.Modules.System.Contracts/ # IConfigReader, IUserLookupService, SystemConfigDto, UserSummaryDto
-    │   │   │   └── Chakra.Modules.System/           # SystemDbContext, SystemJoinEntities, JWT/RefreshToken, RBAC,
+    │   │   │   └── Chakra.Modules.System/           # SystemDbContext, UserRole/RoleMenu/RolePermission, JWT/RefreshToken, RBAC,
     │   │   │                                        # system_configs, UsersReportProvider, 0001_InitSystem.sql
     │   │   ├── Logging/                           # [Order = 20, Schema = logging, IsCore = true]
     │   │   │   └── Chakra.Modules.Logging/          # ChannelAuditLogQueue, AuditLogWriter/Cleanup HostedServices,
@@ -162,7 +162,7 @@ ChakraCore/
   - `AddChakraDbContext<TContext>()` reuses the pooled `NpgsqlDataSource` from `NpgsqlDataSourceRegistry`, enables `UseSnakeCaseNamingConvention()`, and attaches `AuditSaveChangesInterceptor`.
   - `ChakraDbContextBase` automatically sets the module default schema, maps `AuditableEntity.IsDeleted` to `is_del`, applies global soft-delete query filters (`!e.IsDeleted`), marks `Version` as `IsConcurrencyToken()`, and translates `DbUpdateConcurrencyException` into `ConcurrencyException` (HTTP `409`) so `BuildingBlocks.Web` stays free of EF Core.
   - `AuditSaveChangesInterceptor` stamps UTC audit fields (respecting explicit domain stamping so `Version` is never double-incremented) and turns `Remove(...)` on `AuditableEntity` into soft deletes.
-  - Navigation properties are optional and generally avoided; scalar foreign-key IDs (and lightweight join entities such as `SystemJoinEntities.cs`) keep module boundaries explicit.
+  - Navigation properties are optional and generally avoided; scalar foreign-key IDs (and lightweight join entities such as `UserRole`, `RoleMenu`, and `RolePermission`) keep module boundaries explicit.
 - **Dapper (Complex Reads, Reports & Batched Cleanups)**:
   - `DefaultTypeMap.MatchNamesWithUnderscores = true` is enabled at startup in `AddBuildingBlocksInfrastructure(...)`.
   - Use explicit schema-qualified parameterized SQL for dynamic multi-filter queries, aggregations, reporting (`FILTER (WHERE ...)`), high-throughput batch writes, and `ctid`-bounded retention cleanups.
@@ -225,7 +225,7 @@ Chakra.Modules.<Name>/
 - **Migrations**: `Infrastructure/Persistence/Migrations/0001_InitSystem.sql`.
 - **Tables**: `system.system_configs`, `system.users`, `system.refresh_tokens`, `system.roles`, `system.user_roles`, `system.menus`, `system.role_menus`, `system.role_permissions`.
 - **Persistence Split**:
-  - **EF Core (`SystemDbContext`)**: Configs, menus, roles, users mutations, auth (`Login`, `Logout`, `ChangePassword`, `RefreshTokenUseCase` with atomic `ExecuteUpdateAsync` rotation, `GetCurrentUserProfile`), `IdentityAuthorityGuard`, `ConfigReaderService`, `PermissionChecker`, `UserAccessValidator`, `UserLookupService`, and `SystemDataSeeder`.
+  - **EF Core (`SystemDbContext`)**: Configs, menus, roles, users mutations, auth (`Login`, `Logout`, `ChangePassword`, `RefreshSession` with atomic `ExecuteUpdateAsync` rotation, `GetCurrentUserProfile`), `IdentityAuthorityGuard`, `ConfigReaderService`, `PermissionChecker`, `UserAccessValidator`, `UserLookupService`, and `SystemDataSeeder`.
   - **Dapper / Npgsql**: `GetUsers` (dynamic multi-filter pagination), `UsersReportProvider` (`FILTER (WHERE ...)` aggregate report), and `RefreshTokenCleanupHostedService` (`ctid` batched cleanup).
 - **Key Mechanisms**:
   - `User.IsSuperAdmin` as the sole super-admin authority, guarded by `pg_advisory_xact_lock`.

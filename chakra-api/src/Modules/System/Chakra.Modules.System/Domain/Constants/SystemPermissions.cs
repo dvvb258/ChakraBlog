@@ -3,8 +3,14 @@ namespace Chakra.Modules.System.Domain.Constants;
 /// <summary>
 /// Permission codes declared by the System module.
 /// </summary>
-public static class IdentityPermissions
+public static class SystemPermissions
 {
+    /// <summary>Allows reading administrative system configuration entries.</summary>
+    public const string ConfigView = "system:config:view";
+
+    /// <summary>Allows creating, updating, and deleting system configuration entries.</summary>
+    public const string ConfigManage = "system:config:manage";
+
     /// <summary>Allows viewing user accounts.</summary>
     public const string UserView = "system:user:view";
 

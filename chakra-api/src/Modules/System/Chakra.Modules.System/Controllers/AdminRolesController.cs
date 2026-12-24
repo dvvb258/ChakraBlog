@@ -30,7 +30,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>List of role DTOs.</returns>
     [HttpGet]
-    [RequirePermission(IdentityPermissions.RoleView)]
+    [RequirePermission(SystemPermissions.RoleView)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         => FromResult(await sender.Send(new GetRolesQuery(), cancellationToken));
 
@@ -40,7 +40,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <returns>Created role DTO.</returns>
     [HttpPost]
     [Idempotent]
-    [RequirePermission(IdentityPermissions.RoleManage)]
+    [RequirePermission(SystemPermissions.RoleManage)]
     public async Task<IActionResult> Create([FromBody] CreateRoleBody body, CancellationToken cancellationToken)
         => FromResult(await sender.Send(new CreateRoleCommand(body.Code, body.Name, body.Description), cancellationToken));
 
@@ -50,7 +50,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Updated role DTO.</returns>
     [HttpPut("{id:long}")]
-    [RequirePermission(IdentityPermissions.RoleManage)]
+    [RequirePermission(SystemPermissions.RoleManage)]
     public async Task<IActionResult> Update(
         [FromRoute] long id,
         [FromBody] UpdateRoleBody body,
@@ -62,7 +62,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpDelete("{id:long}")]
-    [RequirePermission(IdentityPermissions.RoleManage)]
+    [RequirePermission(SystemPermissions.RoleManage)]
     public async Task<IActionResult> Delete([FromRoute] long id, CancellationToken cancellationToken)
         => FromResult(await sender.Send(new DeleteRoleCommand(id), cancellationToken));
 
@@ -72,7 +72,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpPut("{id:long}/permissions")]
-    [RequirePermission(IdentityPermissions.RoleManage)]
+    [RequirePermission(SystemPermissions.RoleManage)]
     public async Task<IActionResult> AssignPermissions(
         [FromRoute] long id,
         [FromBody] AssignRolePermissionsBody body,
@@ -85,7 +85,7 @@ public sealed class AdminRolesController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpPut("{id:long}/menus")]
-    [RequirePermission(IdentityPermissions.RoleManage)]
+    [RequirePermission(SystemPermissions.RoleManage)]
     public async Task<IActionResult> AssignMenus(
         [FromRoute] long id,
         [FromBody] AssignRoleMenusBody body,

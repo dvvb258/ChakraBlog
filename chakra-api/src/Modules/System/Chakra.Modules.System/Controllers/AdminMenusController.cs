@@ -4,7 +4,6 @@ using Chakra.BuildingBlocks.Web.Authorization;
 using Chakra.BuildingBlocks.Web.Controllers;
 using Chakra.BuildingBlocks.Web.Filters;
 using Chakra.Modules.System.Application.Menus;
-using Chakra.Modules.System.Application.Permissions;
 using Chakra.Modules.System.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -46,7 +45,7 @@ public sealed class AdminMenusController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Hierarchical menu node list.</returns>
     [HttpGet]
-    [RequirePermission(IdentityPermissions.MenuView)]
+    [RequirePermission(SystemPermissions.MenuView)]
     public async Task<IActionResult> GetTree(CancellationToken cancellationToken)
         => FromResult(await sender.Send(new GetMenuTreeQuery(), cancellationToken));
 
@@ -56,7 +55,7 @@ public sealed class AdminMenusController(ISender sender) : BaseApiController
     /// <returns>Created menu node DTO.</returns>
     [HttpPost]
     [Idempotent]
-    [RequirePermission(IdentityPermissions.MenuManage)]
+    [RequirePermission(SystemPermissions.MenuManage)]
     public async Task<IActionResult> Create([FromBody] CreateMenuBody body, CancellationToken cancellationToken)
         => FromResult(await sender.Send(
             new CreateMenuCommand(
@@ -78,7 +77,7 @@ public sealed class AdminMenusController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Updated menu node DTO.</returns>
     [HttpPut("{id:long}")]
-    [RequirePermission(IdentityPermissions.MenuManage)]
+    [RequirePermission(SystemPermissions.MenuManage)]
     public async Task<IActionResult> Update(
         [FromRoute] long id,
         [FromBody] UpdateMenuBody body,
@@ -102,22 +101,7 @@ public sealed class AdminMenusController(ISender sender) : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Empty success envelope.</returns>
     [HttpDelete("{id:long}")]
-    [RequirePermission(IdentityPermissions.MenuManage)]
+    [RequirePermission(SystemPermissions.MenuManage)]
     public async Task<IActionResult> Delete([FromRoute] long id, CancellationToken cancellationToken)
         => FromResult(await sender.Send(new DeleteMenuCommand(id), cancellationToken));
-}
-
-/// <summary>
-/// Administrative endpoint exposing registered permission definitions across modules.
-/// </summary>
-[Route("api/admin/system/permissions")]
-public sealed class AdminPermissionsController(ISender sender) : BaseApiController
-{
-    /// <summary>Lists all registered module permission definitions.</summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>List of permission metadata definitions.</returns>
-    [HttpGet]
-    [RequirePermission(IdentityPermissions.PermissionView)]
-    public async Task<IActionResult> GetDefinitions(CancellationToken cancellationToken)
-        => FromResult(await sender.Send(new GetPermissionDefinitionsQuery(), cancellationToken));
 }

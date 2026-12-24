@@ -135,7 +135,7 @@ public sealed class UpdateUserHandler(
             var superAdminRoleIds = await dbContext.Roles
                 .IgnoreQueryFilters()
                 .AsNoTracking()
-                .Where(r => r.Code == IdentityRoleCodes.SuperAdmin)
+                .Where(r => r.Code == SystemRoleCodes.SuperAdmin)
                 .Select(r => r.Id)
                 .ToListAsync(cancellationToken);
 

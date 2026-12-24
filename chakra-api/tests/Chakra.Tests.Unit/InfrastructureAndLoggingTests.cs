@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Chakra.Tests.Unit;
 
-public class PlatformAndLoggingTests
+public class InfrastructureAndLoggingTests
 {
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
