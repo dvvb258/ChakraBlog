@@ -1,6 +1,6 @@
 # ChakraCore Architecture Blueprint
 
-> This document is the authoritative backend architecture specification (SSOT) for `chakra_api`, aligned with [`chakra_api/AGENTS.md`](../chakra_api/AGENTS.md) and root [`AGENTS.md`](../AGENTS.md).
+> This document is the authoritative backend architecture specification (SSOT) for `chakra-api`, aligned with [`chakra-api/AGENTS.md`](../chakra-api/AGENTS.md) and root [`AGENTS.md`](../AGENTS.md).
 >
 > - All repository code, comments, SQL scripts, tests, configuration comments, and Markdown documentation are written in **English**.
 > - Builds enforce `TreatWarningsAsErrors=true`, `EnforceCodeStyleInBuild=true`, and .NET 10 analyzers with zero warnings.
@@ -41,7 +41,7 @@ ChakraCore/
 │   ├── chakracore.md                              # Backend architecture blueprint (this document)
 │   └── quickstart.md                              # Local startup, DbUp migration, and debugging guide
 ├── chakra-web/                                    # React 19 + Vite 6 + TypeScript admin console
-└── chakra_api/
+└── chakra-api/
     ├── AGENTS.md                                  # Backend engineering & anti-bloat rules
     ├── ChakraCore.slnx
     ├── Directory.Build.props                      # TreatWarningsAsErrors, EnforceCodeStyleInBuild, .NET 10 analyzers
@@ -264,7 +264,7 @@ Chakra.Modules.<Name>/
 - `Development` defaults to `Database:AutoMigrate = true` (runs `DbUpModuleMigrator.MigrateAndSeedAsync()` on boot).
 - Non-`Development` defaults to `Database:AutoMigrate = false`; run migrations as a standalone pre-deploy step:
   ```powershell
-  dotnet run --project chakra_api/src/Host/Chakra.ApiHost -- --migrate-only
+  dotnet run --project chakra-api/src/Host/Chakra.ApiHost -- --migrate-only
   ```
 - `docker-compose.yml` starts PostgreSQL 17 by default; pass `--profile full` to also start Seq.
 

@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: chakra_api
+        working-directory: chakra-api
     steps:
       - uses: actions/checkout@v4
 

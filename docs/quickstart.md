@@ -6,7 +6,7 @@ This guide consolidates local setup, startup, debugging, database migrations, an
 
 ## 1. Prerequisites
 
-- **.NET SDK**: `10.0.100` or later (see [chakra_api/global.json](../chakra_api/global.json)).
+- **.NET SDK**: `10.0.100` or later (see [chakra-api/global.json](../chakra-api/global.json)).
 - **Node.js**: `20+` with `npm` (for `chakra-web`).
 - **Docker / Docker Compose** (recommended): Runs PostgreSQL 17 (required) and optional Seq.
   - Without Docker, run PostgreSQL locally and create the `chakracore` database beforehand.
@@ -46,7 +46,7 @@ docker compose ps
 
 ### 3.1 Development Defaults
 
-When running in `Development`, configuration comes from [appsettings.Development.json](../chakra_api/src/Host/Chakra.ApiHost/appsettings.Development.json) and [launchSettings.json](../chakra_api/src/Host/Chakra.ApiHost/Properties/launchSettings.json):
+When running in `Development`, configuration comes from [appsettings.Development.json](../chakra-api/src/Host/Chakra.ApiHost/appsettings.Development.json) and [launchSettings.json](../chakra-api/src/Host/Chakra.ApiHost/Properties/launchSettings.json):
 
 | Setting | Development Default | Notes |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ When running in `Development`, configuration comes from [appsettings.Development
 ### 3.2 Run Migrations & Seed Only (Optional)
 
 ```powershell
-dotnet run --project chakra_api/src/Host/Chakra.ApiHost -- --migrate-only
+dotnet run --project chakra-api/src/Host/Chakra.ApiHost -- --migrate-only
 ```
 
 Creates the `system` and `logging` schemas, applies all pending embedded SQL scripts, executes seeders, and exits.
@@ -68,7 +68,7 @@ Creates the `system` and `logging` schemas, applies all pending embedded SQL scr
 ### 3.3 Start the API Host
 
 ```powershell
-dotnet run --project chakra_api/src/Host/Chakra.ApiHost --urls http://localhost:57060
+dotnet run --project chakra-api/src/Host/Chakra.ApiHost --urls http://localhost:57060
 ```
 
 > Note: `Properties/launchSettings.json` is gitignored. On a fresh clone, pass `--urls http://localhost:57060` (or create a local `launchSettings.json`) so the API listens on the port expected by `chakra-web`'s Vite proxy.
@@ -80,10 +80,10 @@ dotnet run --project chakra_api/src/Host/Chakra.ApiHost --urls http://localhost:
 
 ### 3.4 Default Super-Admin Seeding
 
-When no active super-administrator exists in `system.users`, [SystemDataSeeder](../chakra_api/src/Modules/System/Chakra.Modules.System/Infrastructure/Seeding/SystemDataSeeder.cs) seeds built-in roles (`super_admin`, `user`), permissions, navigation menus, public defaults, and the initial super-admin account (skipped once an active super-admin exists, so changed passwords are never overwritten):
+When no active super-administrator exists in `system.users`, [SystemDataSeeder](../chakra-api/src/Modules/System/Chakra.Modules.System/Infrastructure/Seeding/SystemDataSeeder.cs) seeds built-in roles (`super_admin`, `user`), permissions, navigation menus, public defaults, and the initial super-admin account (skipped once an active super-admin exists, so changed passwords are never overwritten):
 
 - **`Development` default**: `admin` / `Chakra@2026!` (configured in `appsettings.Development.json`).
-- **Non-`Development` requirement**: Placeholder secrets in [appsettings.json](../chakra_api/src/Host/Chakra.ApiHost/appsettings.json) are rejected at startup. Supply real values via environment variables (`JwtSettings__Secret` ≥ 32 chars, `ConnectionStrings__DefaultConnection`, `Identity__SeedAdmin__Password` or `Identity__SeedAdmin__Enabled=false`). `Database:AutoMigrate` defaults to `false`, so run `--migrate-only` before starting new instances.
+- **Non-`Development` requirement**: Placeholder secrets in [appsettings.json](../chakra-api/src/Host/Chakra.ApiHost/appsettings.json) are rejected at startup. Supply real values via environment variables (`JwtSettings__Secret` ≥ 32 chars, `ConnectionStrings__DefaultConnection`, `Identity__SeedAdmin__Password` or `Identity__SeedAdmin__Enabled=false`). `Database:AutoMigrate` defaults to `false`, so run `--migrate-only` before starting new instances.
 
 ---
 
@@ -145,10 +145,10 @@ ChakraCore uses **EF Core 10** (runtime CRUD), **Dapper** (complex queries, repo
 
 ### 5.3 Applying Migrations
 
-- **`Development`**: Restart `Chakra.ApiHost` (`Database:AutoMigrate = true`); [DbUpModuleMigrator](../chakra_api/src/BuildingBlocks/Chakra.BuildingBlocks.Infrastructure/Data/DbUpModuleMigrator.cs) creates missing schemas, executes pending scripts inside per-script transactions, and runs `IDataSeeder` implementations in order.
+- **`Development`**: Restart `Chakra.ApiHost` (`Database:AutoMigrate = true`); [DbUpModuleMigrator](../chakra-api/src/BuildingBlocks/Chakra.BuildingBlocks.Infrastructure/Data/DbUpModuleMigrator.cs) creates missing schemas, executes pending scripts inside per-script transactions, and runs `IDataSeeder` implementations in order.
 - **Non-`Development`**: Run explicitly prior to rollout:
   ```powershell
-  dotnet run --project chakra_api/src/Host/Chakra.ApiHost -- --migrate-only
+  dotnet run --project chakra-api/src/Host/Chakra.ApiHost -- --migrate-only
   ```
 
 ---
@@ -158,8 +158,8 @@ ChakraCore uses **EF Core 10** (runtime CRUD), **Dapper** (complex queries, repo
 ### Backend (`TreatWarningsAsErrors` + .NET 10 Analyzers)
 
 ```powershell
-dotnet build chakra_api/ChakraCore.slnx
-dotnet test chakra_api/ChakraCore.slnx
+dotnet build chakra-api/ChakraCore.slnx
+dotnet test chakra-api/ChakraCore.slnx
 ```
 
 ### Frontend (TypeScript + Production Bundle)
@@ -203,4 +203,4 @@ Invoke-RestMethod -Method Post -Uri "$baseUrl/api/auth/logout" -Headers @{ Autho
 2. **Frontend `/api/...` returns `502` or proxy errors**: Confirm `Chakra.ApiHost` is listening on `http://localhost:57060` and `chakra-web/.env.local` sets `VITE_API_PROXY_TARGET=http://localhost:57060`.
 3. **Secret validation error outside `Development`**: Provide real `JwtSettings__Secret` and `Identity__SeedAdmin__Password` values via environment variables (placeholders are rejected).
 4. **HTTP `429` on login or refresh**: Auth endpoints are rate-limited (10 requests/minute/IP by default). Wait a minute and retry.
-5. **Docker image build**: Run `docker build -t chakracore-api .` from `chakra_api/`.
+5. **Docker image build**: Run `docker build -t chakracore-api .` from `chakra-api/`.

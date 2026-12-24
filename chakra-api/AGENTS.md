@@ -1,6 +1,6 @@
-# AGENTS.md — ChakraCore Backend (`chakra_api`) Guidelines
+# AGENTS.md — ChakraCore Backend (`chakra-api`) Guidelines
 
-This file defines mandatory engineering, architecture, and code-style rules for AI coding assistants and contributors working on the .NET backend (`chakra_api/`). See the repository root [`../AGENTS.md`](../AGENTS.md) for workspace-wide and cross-stack rules.
+This file defines mandatory engineering, architecture, and code-style rules for AI coding assistants and contributors working on the .NET backend (`chakra-api/`). See the repository root [`../AGENTS.md`](../AGENTS.md) for workspace-wide and cross-stack rules.
 
 ## 1. Language & Documentation Rules
 
@@ -49,7 +49,7 @@ This file defines mandatory engineering, architecture, and code-style rules for 
 ## 4. Build & Verification Rules
 
 - `Directory.Build.props` enforces `TreatWarningsAsErrors=true`, `EnforceCodeStyleInBuild=true`, and .NET 10 analyzers.
-- Before finishing any code change, run `dotnet build` and `dotnet test` across the solution (`ChakraCore.slnx` in `chakra_api/`, or `chakra_api/ChakraCore.slnx` from repo root) and verify zero warnings and all tests passing.
+- Before finishing any code change, run `dotnet build` and `dotnet test` across the solution (`ChakraCore.slnx` in `chakra-api/`, or `chakra-api/ChakraCore.slnx` from repo root) and verify zero warnings and all tests passing.
 
 ## 5. Minimalism & Anti-AI-Slop Rules (Mandatory)
 

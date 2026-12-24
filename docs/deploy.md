@@ -147,5 +147,5 @@ Use the included `/var/www/chakracore-web/nginx.conf` as a starting point, updat
 
 - **Never use placeholder secrets**: Outside `Development`, placeholder values for `JwtSettings__Secret` and `Identity__SeedAdmin__Password` are rejected at startup.
 - **Persistent uploads**: Mount `/app/uploads` (already configured in `docker-compose.prod.yml`) if you use local file storage (`IStorageService`).
-- **Adding new backend modules**: Remember to add any new module `.csproj` path to the `COPY` restore stage in [`chakra_api/Dockerfile`](../chakra_api/Dockerfile) so Docker layer caching continues to build cleanly.
+- **Adding new backend modules**: Remember to add any new module `.csproj` path to the `COPY` restore stage in [`chakra-api/Dockerfile`](../chakra-api/Dockerfile) so Docker layer caching continues to build cleanly.
 - **HTTPS**: Terminate TLS in front of the `web` container (e.g., host Nginx, Caddy, Traefik, or a cloud load balancer) and update `PUBLIC_ORIGIN` to `https://...`.

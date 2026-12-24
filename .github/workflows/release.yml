@@ -66,8 +66,8 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: chakra_api
-          file: chakra_api/Dockerfile
+          context: chakra-api
+          file: chakra-api/Dockerfile
           push: true
           tags: ${{ steps.tags.outputs.tags }}
           labels: ${{ steps.tags.outputs.labels }}
@@ -125,7 +125,7 @@ jobs:
           cache-dependency-path: chakra-web/package-lock.json
 
       - name: Publish backend (linux-x64 framework-dependent)
-        working-directory: chakra_api
+        working-directory: chakra-api
         run: |
           dotnet publish src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj \
             -c Release \

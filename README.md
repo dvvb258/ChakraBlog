@@ -1,6 +1,6 @@
 # ChakraCore
 
-A lean, full-stack modular-monolith foundation combining a **.NET 10** backend (`chakra_api`) and a **React 19 + Vite + TypeScript** admin console (`chakra-web`), backed by **PostgreSQL 17**.
+A lean, full-stack modular-monolith foundation combining a **.NET 10** backend (`chakra-api`) and a **React 19 + Vite + TypeScript** admin console (`chakra-web`), backed by **PostgreSQL 17**.
 
 ## Features
 
@@ -14,7 +14,7 @@ A lean, full-stack modular-monolith foundation combining a **.NET 10** backend (
 
 ```text
 ChakraCore/
-├── chakra_api/              # .NET 10 modular monolith API (ChakraCore.slnx)
+├── chakra-api/              # .NET 10 modular monolith API (ChakraCore.slnx)
 ├── chakra-web/              # React 19 + Vite + TypeScript admin console
 ├── docs/
 │   ├── chakracore.md        # Architecture blueprint (SSOT)
@@ -36,7 +36,7 @@ Requires **.NET 10 SDK**, **Node.js 20+**, and **Docker** (for PostgreSQL 17).
 docker compose up -d postgres
 
 # 2. Start the backend API (http://localhost:57060)
-dotnet run --project chakra_api/src/Host/Chakra.ApiHost --urls http://localhost:57060
+dotnet run --project chakra-api/src/Host/Chakra.ApiHost --urls http://localhost:57060
 
 # 3. Start the frontend console (http://localhost:3101)
 cd chakra-web
@@ -68,8 +68,8 @@ See **[docs/deploy.md](docs/deploy.md)** for step-by-step instructions (Docker C
 
 ```powershell
 # Backend (TreatWarningsAsErrors enabled)
-dotnet build chakra_api/ChakraCore.slnx
-dotnet test chakra_api/ChakraCore.slnx
+dotnet build chakra-api/ChakraCore.slnx
+dotnet test chakra-api/ChakraCore.slnx
 
 # Frontend
 cd chakra-web

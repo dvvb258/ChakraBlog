@@ -4,7 +4,7 @@ This repository (`ChakraCore`) is a full-stack monorepo combining the **ChakraCo
 
 This root file defines workspace-wide rules and cross-stack contracts. Subprojects have their own dedicated `AGENTS.md` files that **MUST** be followed whenever working inside their directories:
 
-- **Backend (`chakra_api/`)**: Follow [`chakra_api/AGENTS.md`](./chakra_api/AGENTS.md) and [`docs/chakracore.md`](./docs/chakracore.md).
+- **Backend (`chakra-api/`)**: Follow [`chakra-api/AGENTS.md`](./chakra-api/AGENTS.md) and [`docs/chakracore.md`](./docs/chakracore.md).
 - **Frontend (`chakra-web/`)**: Follow [`chakra-web/AGENTS.md`](./chakra-web/AGENTS.md).
 
 ---
@@ -18,7 +18,7 @@ ChakraCore/
 ├── docs/
 │   ├── chakracore.md          # Authoritative backend architecture blueprint (SSOT)
 │   └── quickstart.md          # Unified local startup, DbUp SQL migrations, and full-stack debugging guide
-├── chakra_api/                # .NET 10 Modular Monolith API (ChakraCore.slnx) — EF Core 10 + Dapper + DbUp
+├── chakra-api/                # .NET 10 Modular Monolith API (ChakraCore.slnx) — EF Core 10 + Dapper + DbUp
 │   └── AGENTS.md              # Backend architecture, Dapper/DbUp, DDD 4-layer, license, and anti-bloat rules
 └── chakra-web/                # React 19 + Vite 6 + shadcn/ui + Tailwind CSS v4 admin console
     └── AGENTS.md              # Frontend design system, state, component reuse, and API contract rules
@@ -28,7 +28,7 @@ ChakraCore/
 
 ## 2. Language & Documentation Rules
 
-- **English in Repository Artifacts**: All source code comments, XML doc comments, SQL comments, test comments, and configuration comments across both `chakra_api/` and `chakra-web/` MUST be written in English.
+- **English in Repository Artifacts**: All source code comments, XML doc comments, SQL comments, test comments, and configuration comments across both `chakra-api/` and `chakra-web/` MUST be written in English.
 - **User Replies**: Conversation responses to the user may use the user's preferred language (e.g., Chinese).
 - **Documentation Sync**: Keep [`docs/quickstart.md`](./docs/quickstart.md) and [`docs/chakracore.md`](./docs/chakracore.md) accurate whenever changing ports, startup configuration, module topology, or developer workflows.
 
@@ -48,8 +48,8 @@ Changes that span backend endpoints and frontend consumers must preserve these s
 ## 4. Security, Licensing & Git Hygiene
 
 - **No Secrets in Git**: Never commit `.env`, `.env.local`, `appsettings.Local.json`, `secrets*.json`, keys, or `*.log` scratch files.
-- **Open-Source License Purity**: Keep dependencies MIT / Apache-2.0 friendly (notably `MediatR 12.5.0`, `FluentAssertions 7.x`, `Microsoft.EntityFrameworkCore 10.x`, `Npgsql.EntityFrameworkCore.PostgreSQL 10.x`, `EFCore.NamingConventions 10.x`, `Dapper`, and `dbup-postgresql` in `chakra_api/`).
-- **Minimalism & Anti-AI-Slop**: Prefer explicit, simple code over speculative plugin loaders, duplicate validation, redundant defaults, unused helper classes, empty hook methods, or filler XML/banner comments. Detailed backend rules live in [`chakra_api/AGENTS.md`](./chakra_api/AGENTS.md) and frontend rules in [`chakra-web/AGENTS.md`](./chakra-web/AGENTS.md).
+- **Open-Source License Purity**: Keep dependencies MIT / Apache-2.0 friendly (notably `MediatR 12.5.0`, `FluentAssertions 7.x`, `Microsoft.EntityFrameworkCore 10.x`, `Npgsql.EntityFrameworkCore.PostgreSQL 10.x`, `EFCore.NamingConventions 10.x`, `Dapper`, and `dbup-postgresql` in `chakra-api/`).
+- **Minimalism & Anti-AI-Slop**: Prefer explicit, simple code over speculative plugin loaders, duplicate validation, redundant defaults, unused helper classes, empty hook methods, or filler XML/banner comments. Detailed backend rules live in [`chakra-api/AGENTS.md`](./chakra-api/AGENTS.md) and frontend rules in [`chakra-web/AGENTS.md`](./chakra-web/AGENTS.md).
 - **Keep Governance Tracked**: Always keep `AGENTS.md` files and `docs/` tracked in Git.
 
 ---
@@ -58,10 +58,10 @@ Changes that span backend endpoints and frontend consumers must preserve these s
 
 Run checks matching the scope of your changes and report the exact scope run:
 
-- **Backend (`chakra_api/`)**:
+- **Backend (`chakra-api/`)**:
   ```powershell
-  dotnet build chakra_api/ChakraCore.slnx
-  dotnet test chakra_api/ChakraCore.slnx
+  dotnet build chakra-api/ChakraCore.slnx
+  dotnet test chakra-api/ChakraCore.slnx
   ```
   (`TreatWarningsAsErrors=true` and `EnforceCodeStyleInBuild=true` must pass with zero warnings.)
 - **Frontend (`chakra-web/`)**:
