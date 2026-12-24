@@ -1,0 +1,40 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
+USER root
+RUN apk add --no-cache tzdata icu-libs fontconfig font-noto-cjk curl
+ENV TZ=UTC \
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+USER $APP_UID
+WORKDIR /app
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health/ready || exit 1
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+COPY ["Directory.Build.props", "."]
+COPY ["Directory.Packages.props", "."]
+COPY ["src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj", "src/Host/Chakra.ApiHost/"]
+COPY ["src/BuildingBlocks/Chakra.BuildingBlocks.Core/Chakra.BuildingBlocks.Core.csproj", "src/BuildingBlocks/Chakra.BuildingBlocks.Core/"]
+COPY ["src/BuildingBlocks/Chakra.BuildingBlocks.Infrastructure/Chakra.BuildingBlocks.Infrastructure.csproj", "src/BuildingBlocks/Chakra.BuildingBlocks.Infrastructure/"]
+COPY ["src/BuildingBlocks/Chakra.BuildingBlocks.Reporting/Chakra.BuildingBlocks.Reporting.csproj", "src/BuildingBlocks/Chakra.BuildingBlocks.Reporting/"]
+COPY ["src/BuildingBlocks/Chakra.BuildingBlocks.Web/Chakra.BuildingBlocks.Web.csproj", "src/BuildingBlocks/Chakra.BuildingBlocks.Web/"]
+COPY ["src/Modules/System/Chakra.Modules.System.Contracts/Chakra.Modules.System.Contracts.csproj", "src/Modules/System/Chakra.Modules.System.Contracts/"]
+COPY ["src/Modules/System/Chakra.Modules.System/Chakra.Modules.System.csproj", "src/Modules/System/Chakra.Modules.System/"]
+COPY ["src/Modules/Logging/Chakra.Modules.Logging/Chakra.Modules.Logging.csproj", "src/Modules/Logging/Chakra.Modules.Logging/"]
+RUN --mount=type=cache,target=/root/.nuget/packages \
+    dotnet restore "./src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj"
+COPY . .
+WORKDIR "/src/src/Host/Chakra.ApiHost"
+RUN --mount=type=cache,target=/root/.nuget/packages \
+    dotnet build "./Chakra.ApiHost.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+RUN --mount=type=cache,target=/root/.nuget/packages \
+    dotnet publish "./Chakra.ApiHost.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false --no-restore
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "Chakra.ApiHost.dll"]

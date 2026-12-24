@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Chakra.BuildingBlocks.Core/Chakra.BuildingBlocks.Core.csproj" />
+    <Project Path="src/BuildingBlocks/Chakra.BuildingBlocks.Infrastructure/Chakra.BuildingBlocks.Infrastructure.csproj" />
+    <Project Path="src/BuildingBlocks/Chakra.BuildingBlocks.Reporting/Chakra.BuildingBlocks.Reporting.csproj" />
+    <Project Path="src/BuildingBlocks/Chakra.BuildingBlocks.Web/Chakra.BuildingBlocks.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/System/">
+    <Project Path="src/Modules/System/Chakra.Modules.System.Contracts/Chakra.Modules.System.Contracts.csproj" />
+    <Project Path="src/Modules/System/Chakra.Modules.System/Chakra.Modules.System.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Logging/">
+    <Project Path="src/Modules/Logging/Chakra.Modules.Logging/Chakra.Modules.Logging.csproj" />
+  </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Chakra.Tests.Architecture/Chakra.Tests.Architecture.csproj" />
+    <Project Path="tests/Chakra.Tests.Unit/Chakra.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

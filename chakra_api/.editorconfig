@@ -1,0 +1,22 @@
+root = true
+
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Enable .NET analyzers as warnings (escalated by TreatWarningsAsErrors)
+dotnet_analyzer_diagnostics.category-all.severity = warning
+
+# Legacy .NET Framework binary-serialization rules not applicable on .NET 10
+dotnet_diagnostic.CA1032.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA2229.severity = none
+dotnet_diagnostic.CA2237.severity = none
+
+# Code style conventions
+csharp_prefer_braces = when_multiline:warning
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0005.severity = warning

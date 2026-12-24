@@ -1,0 +1,292 @@
+using Chakra.BuildingBlocks.Core.Reporting;
+using QuestPDF.Drawing;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+
+namespace Chakra.BuildingBlocks.Reporting;
+
+/// <summary>
+/// Renders <see cref="ReportDocument"/> instances into structured A4 PDF documents using QuestPDF.
+/// Uses <see cref="LicenseType.Community"/> (free only under $1M USD annual gross revenue; commercial license required above).
+/// </summary>
+public sealed class QuestPdfReportRenderer : IReportPdfRenderer
+{
+    private const string BorderColor = "#E2E8F0";
+    private const string HeaderBgColor = "#F1F5F9";
+    private const string StripeBgColor = "#F8FAFC";
+    private const string SummaryBgColor = "#EEF2F7";
+    private const string MutedTextColor = "#64748B";
+    private const string PrimaryTextColor = "#0F172A";
+
+    private static readonly string[] PreferredCjkFonts =
+    [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI",
+        "Noto Sans CJK SC",
+        "Noto Sans SC",
+        "PingFang SC",
+        "SimHei",
+        "SimSun",
+        "WenQuanYi Micro Hei",
+    ];
+
+    private static readonly string[] ResolvedFontFamilies;
+
+    static QuestPdfReportRenderer()
+    {
+        QuestPDF.Settings.License = LicenseType.Community;
+        QuestPDF.Settings.UseSystemFonts = true;
+
+        var available = new HashSet<string>(
+            FontManager.GetRegisteredFonts()
+                .Concat(FontManager.GetSystemFonts())
+                .Select(f => f.FamilyName),
+            StringComparer.OrdinalIgnoreCase);
+
+        ResolvedFontFamilies =
+        [
+            "Lato",
+            .. PreferredCjkFonts.Where(available.Contains),
+        ];
+    }
+
+    /// <inheritdoc />
+    public byte[] RenderPdf(ReportDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        var definition = document.Definition;
+        var columns = definition.Columns;
+
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(definition.Orientation == ReportOrientation.Landscape
+                    ? PageSizes.A4.Landscape()
+                    : PageSizes.A4);
+                page.Margin(24);
+                page.PageColor(Colors.White);
+                page.DefaultTextStyle(style => style
+                    .FontSize(8.5f)
+                    .FontFamily(ResolvedFontFamilies)
+                    .FontColor(PrimaryTextColor));
+
+                page.Header().Column(headerCol =>
+                {
+                    headerCol.Item().Row(row =>
+                    {
+                        row.RelativeItem().Column(titleCol =>
+                        {
+                            titleCol.Item().Text(definition.Title).FontSize(15).Bold().FontColor(PrimaryTextColor);
+                            if (!string.IsNullOrWhiteSpace(definition.Subtitle))
+                            {
+                                titleCol.Item().PaddingTop(2).Text(definition.Subtitle).FontSize(8.5f).FontColor(MutedTextColor);
+                            }
+                        });
+
+                        row.ConstantItem(190).AlignRight().Column(metaCol =>
+                        {
+                            metaCol.Item().AlignRight().Text($"Report: {definition.Key}").FontSize(7.5f).FontColor(MutedTextColor);
+                            metaCol.Item().AlignRight().Text($"Generated: {document.GeneratedAtUtc.UtcDateTime:yyyy-MM-dd HH:mm:ss} UTC").FontSize(7.5f).FontColor(MutedTextColor);
+                        });
+                    });
+
+                    if (document.FilterMeta.Count > 0)
+                    {
+                        headerCol.Item()
+                            .PaddingTop(8)
+                            .Background(StripeBgColor)
+                            .Border(0.75f)
+                            .BorderColor(BorderColor)
+                            .PaddingHorizontal(8)
+                            .PaddingVertical(5)
+                            .Text(text =>
+                            {
+                                for (var i = 0; i < document.FilterMeta.Count; i++)
+                                {
+                                    var meta = document.FilterMeta[i];
+                                    if (i > 0)
+                                    {
+                                        text.Span("   |   ").FontColor(MutedTextColor);
+                                    }
+
+                                    text.Span($"{meta.Label}: ").FontSize(8).FontColor(MutedTextColor);
+                                    text.Span(meta.Value).FontSize(8).SemiBold().FontColor(PrimaryTextColor);
+                                }
+                            });
+                    }
+
+                    headerCol.Item().PaddingTop(8).LineHorizontal(1).LineColor(BorderColor);
+                });
+
+                page.Content().PaddingTop(8).Column(contentCol =>
+                {
+                    if (document.SummaryItems.Count > 0)
+                    {
+                        contentCol.Item().PaddingBottom(8).Row(summaryRow =>
+                        {
+                            summaryRow.Spacing(8);
+                            foreach (var summary in document.SummaryItems)
+                            {
+                                summaryRow.RelativeItem()
+                                    .Background(StripeBgColor)
+                                    .Border(0.75f)
+                                    .BorderColor(BorderColor)
+                                    .PaddingHorizontal(8)
+                                    .PaddingVertical(5)
+                                    .Column(card =>
+                                    {
+                                        card.Item().Text(summary.Label).FontSize(7.5f).FontColor(MutedTextColor);
+                                        card.Item().PaddingTop(1).Text(summary.Value).FontSize(11).Bold().FontColor(PrimaryTextColor);
+                                    });
+                            }
+                        });
+                    }
+
+                    contentCol.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(cols =>
+                        {
+                            foreach (var column in columns)
+                            {
+                                cols.RelativeColumn(Math.Max(1, column.WidthWeight));
+                            }
+                        });
+
+                        table.Header(header =>
+                        {
+                            foreach (var column in columns)
+                            {
+                                var cell = header.Cell()
+                                    .Background(HeaderBgColor)
+                                    .BorderBottom(1)
+                                    .BorderColor("#CBD5E1")
+                                    .PaddingVertical(5)
+                                    .PaddingHorizontal(5);
+
+                                ApplyAlignment(cell, column.Align)
+                                    .Text(column.Title)
+                                    .FontSize(8)
+                                    .Bold()
+                                    .FontColor(PrimaryTextColor);
+                            }
+                        });
+
+                        if (document.Rows.Count == 0)
+                        {
+                            table.Cell()
+                                .ColumnSpan((uint)Math.Max(1, columns.Count))
+                                .BorderBottom(0.5f)
+                                .BorderColor(BorderColor)
+                                .PaddingVertical(16)
+                                .AlignCenter()
+                                .Text("No matching records found.")
+                                .FontColor(MutedTextColor);
+                        }
+                        else
+                        {
+                            for (var rowIndex = 0; rowIndex < document.Rows.Count; rowIndex++)
+                            {
+                                var row = document.Rows[rowIndex];
+                                var background = rowIndex % 2 == 1 ? StripeBgColor : "#FFFFFF";
+
+                                foreach (var column in columns)
+                                {
+                                    row.TryGetValue(column.Key, out var rawValue);
+                                    var displayValue = string.IsNullOrEmpty(rawValue) ? "—" : rawValue;
+
+                                    var cell = table.Cell()
+                                        .Background(background)
+                                        .BorderBottom(0.5f)
+                                        .BorderColor(BorderColor)
+                                        .PaddingVertical(4)
+                                        .PaddingHorizontal(5);
+
+                                    var textSpan = ApplyAlignment(cell, column.Align)
+                                        .Text(displayValue)
+                                        .FontSize(8);
+
+                                    if (column.DataType == ReportColumnType.Badge)
+                                    {
+                                        textSpan.SemiBold();
+                                    }
+                                }
+                            }
+                        }
+
+                        if (document.ColumnTotals.Count > 0)
+                        {
+                            foreach (var column in columns)
+                            {
+                                document.ColumnTotals.TryGetValue(column.Key, out var totalValue);
+
+                                var cell = table.Cell()
+                                    .Background(SummaryBgColor)
+                                    .BorderTop(1)
+                                    .BorderBottom(1)
+                                    .BorderColor("#94A3B8")
+                                    .PaddingVertical(5)
+                                    .PaddingHorizontal(5);
+
+                                ApplyAlignment(cell, column.Align)
+                                    .Text(totalValue ?? string.Empty)
+                                    .FontSize(8)
+                                    .Bold()
+                                    .FontColor(PrimaryTextColor);
+                            }
+                        }
+                    });
+                });
+
+                page.Footer().PaddingTop(8).Column(footerCol =>
+                {
+                    footerCol.Item().LineHorizontal(0.75f).LineColor(BorderColor);
+                    footerCol.Item().PaddingTop(5).Row(row =>
+                    {
+                        row.RelativeItem().Column(left =>
+                        {
+                            if (!string.IsNullOrWhiteSpace(definition.FooterNote))
+                            {
+                                left.Item().Text(definition.FooterNote).FontSize(7.5f).FontColor(MutedTextColor);
+                            }
+
+                            var signatureParts = new List<string>();
+                            if (!string.IsNullOrWhiteSpace(definition.PreparedByLabel))
+                            {
+                                signatureParts.Add($"{definition.PreparedByLabel}: ______________");
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(definition.ApprovedByLabel))
+                            {
+                                signatureParts.Add($"{definition.ApprovedByLabel}: ______________");
+                            }
+
+                            if (signatureParts.Count > 0)
+                            {
+                                left.Item().PaddingTop(2).Text(string.Join("     ", signatureParts)).FontSize(7.5f).FontColor(MutedTextColor);
+                            }
+                        });
+
+                        row.ConstantItem(100).AlignRight().AlignMiddle().Text(text =>
+                        {
+                            text.DefaultTextStyle(s => s.FontSize(7.5f).FontColor(MutedTextColor));
+                            text.Span("Page ");
+                            text.CurrentPageNumber();
+                            text.Span(" / ");
+                            text.TotalPages();
+                        });
+                    });
+                });
+            });
+        }).GeneratePdf();
+    }
+
+    private static IContainer ApplyAlignment(IContainer container, ReportAlign align) => align switch
+    {
+        ReportAlign.Center => container.AlignCenter(),
+        ReportAlign.Right => container.AlignRight(),
+        _ => container.AlignLeft(),
+    };
+}
