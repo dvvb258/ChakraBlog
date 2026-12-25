@@ -46,7 +46,7 @@ docker compose ps
 
 ### 3.1 Development Defaults
 
-When running in `Development`, configuration comes from [appsettings.Development.json](../chakra-api/src/Host/Chakra.ApiHost/appsettings.Development.json) and [launchSettings.json](../chakra-api/src/Host/Chakra.ApiHost/Properties/launchSettings.json):
+When running in `Development`, configuration comes from [appsettings.Development.json](../chakra-api/src/Host/Chakra.ApiHost/appsettings.Development.json) and `Properties/launchSettings.json` (gitignored, optional locally):
 
 | Setting | Development Default | Notes |
 | --- | --- | --- |

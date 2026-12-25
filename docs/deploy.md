@@ -9,8 +9,8 @@ This guide covers deploying **ChakraCore** using the artifacts produced by [`.gi
 The `Release & Package` workflow runs automatically when you push a version tag, or manually from the **Actions** tab (`workflow_dispatch`):
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
 It produces:
@@ -41,7 +41,7 @@ cp .env.example .env
 # Edit POSTGRES_PASSWORD, JWT_SECRET (>= 32 chars), and SEED_ADMIN_PASSWORD in .env
 ```
 
-**Option 2 — One-line generation (Linux / macOS / Git Bash):**
+**Option 2a — One-line generation (Linux / macOS / Git Bash):**
 
 ```bash
 cp .env.example .env \
@@ -52,7 +52,7 @@ cp .env.example .env \
   && grep -E "^(POSTGRES_PASSWORD|SEED_ADMIN_USERNAME|SEED_ADMIN_PASSWORD)=" .env
 ```
 
-**Option 2 — One-line generation (PowerShell):**
+**Option 2b — One-line generation (PowerShell):**
 
 ```powershell
 $pg = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(16)).ToLower()
@@ -113,8 +113,8 @@ Requirements on the server:
 
 ```bash
 sudo mkdir -p /opt/chakracore/api /var/www/chakracore-web
-sudo tar -xzf chakracore-api-v1.0.0.tar.gz -C /opt/chakracore/api
-sudo tar -xzf chakracore-web-v1.0.0.tar.gz -C /var/www/chakracore-web
+sudo tar -xzf chakracore-api-v0.1.0.tar.gz -C /opt/chakracore/api
+sudo tar -xzf chakracore-web-v0.1.0.tar.gz -C /var/www/chakracore-web
 ```
 
 ### 3.2 Configure Environment & Run Migrations
@@ -154,3 +154,9 @@ Use the included `/var/www/chakracore-web/nginx.conf` as a starting point, updat
 - **Persistent uploads**: Mount `/app/uploads` (already configured in `docker-compose.prod.yml`) if you use local file storage (`IStorageService`).
 - **Adding new backend modules**: Remember to add any new module `.csproj` path to the `COPY` restore stage in [`chakra-api/Dockerfile`](../chakra-api/Dockerfile) so Docker layer caching continues to build cleanly.
 - **HTTPS**: Terminate TLS in front of the `web` container (e.g., host Nginx, Caddy, Traefik, or a cloud load balancer) and update `PUBLIC_ORIGIN` to `https://...`.
+- **Upgrades**: Never run `docker compose down -v` during upgrades — `-v` deletes the `pgdata` and `api_uploads` volumes. Always add new numbered SQL migrations instead of editing already-executed scripts.
+- **Changing secrets after first boot**:
+  - `POSTGRES_PASSWORD`: Only applied when `pgdata` is initialized for the first time. To rotate later, run `docker compose -f docker-compose.prod.yml exec postgres psql -U postgres -c "ALTER USER postgres WITH PASSWORD '<new-password>';"` first, then update `.env` and run `up -d`.
+  - `SEED_ADMIN_PASSWORD`: Ignored once an active super-admin exists. Change the admin password from the web console (and optionally set `SEED_ADMIN_ENABLED=false` after initial setup).
+  - `JWT_SECRET`: Takes effect immediately on `api` recreate and invalidates existing access tokens (users must sign in again).
+- **Database inspection**: `postgres` is intentionally not published to host port `5432`. Inspect it with `docker compose -f docker-compose.prod.yml exec postgres psql -U postgres -d chakracore` (or temporarily bind `127.0.0.1:5432:5432` for local debugging).

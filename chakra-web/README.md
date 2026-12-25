@@ -7,7 +7,7 @@ Modern, flat, enterprise-ready React admin console built for **Chakra.ApiHost** 
 ## Stack
 
 - **React 19 + Vite 6 + TypeScript 5.8**
-- **Tailwind CSS v4 + shadcn/ui (Radix UI)** — semantic CSS variables, zero gradients, `#70ca63` brand theme
+- **Tailwind CSS v4 + shadcn/ui (Radix UI)** — semantic CSS variables, zero gradients, `#0f4c5c` Deep Teal brand theme
 - **TanStack Query v5** — server state & cache invalidation
 - **TanStack Table v8** — reusable server-paginated table with multi-select & column visibility
 - **React Hook Form + Zod** — schema validation + automatic backend `400/422` field error mapping
