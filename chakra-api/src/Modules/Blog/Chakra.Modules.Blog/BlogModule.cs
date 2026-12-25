@@ -2,6 +2,7 @@ using System.Reflection;
 using Chakra.BuildingBlocks.Core.Abstractions;
 using Chakra.BuildingBlocks.Infrastructure.Extensions;
 using Chakra.BuildingBlocks.Web.Modularity;
+using Chakra.Modules.Blog.Infrastructure.Ai;
 using Chakra.Modules.Blog.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +11,7 @@ namespace Chakra.Modules.Blog;
 
 /// <summary>
 /// Blog content module registration (<c>Order = 100</c>, <c>Schema = blog</c>).
-/// v1 exposes public read endpoints for articles, categories, series, tags, and lightweight stats.
+/// Exposes public read endpoints, lightweight counters, and an optional background AI article generator.
 /// </summary>
 public sealed class BlogModule : IWebChakraModule
 {
@@ -34,5 +35,19 @@ public sealed class BlogModule : IWebChakraModule
     {
         services.AddSingleton<IModuleMigrationProvider, BlogMigrationProvider>();
         services.AddChakraDbContext<BlogDbContext>();
+
+        services.Configure<AISettings>(configuration.GetSection(AISettings.SectionName));
+        services.AddHttpClient("blog-article-fetcher", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; ChakraBlogBot/1.0)");
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            // Redirects are validated manually per hop in ArticleGenerationService to prevent SSRF bypasses.
+            AllowAutoRedirect = false,
+        });
+
+        services.AddScoped<ArticleGenerationService>();
+        services.AddHostedService<ArticleGenerationHostedService>();
     }
 }

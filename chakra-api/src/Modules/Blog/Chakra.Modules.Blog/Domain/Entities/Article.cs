@@ -57,4 +57,69 @@ public sealed class Article : AuditableEntity
     private Article()
     {
     }
+
+    /// <summary>Creates a new article with a UUIDv7 public identifier.</summary>
+    public static Article Create(
+        string title,
+        string content,
+        string summary,
+        string[] tags,
+        long categoryId,
+        long? seriesId,
+        string author,
+        string coverColor,
+        string coverUrl,
+        string? sourceLink,
+        long? createdByUserId,
+        ArticleStatus status,
+        DateTimeOffset utcNow)
+    {
+        var entity = new Article
+        {
+            PublicId = Guid.CreateVersion7(utcNow),
+            Title = title.Trim(),
+            Content = content,
+            Summary = summary.Trim(),
+            ReadingTime = CalculateReadingTime(content),
+            Tags = NormalizeTags(tags),
+            CategoryId = categoryId,
+            SeriesId = seriesId,
+            Author = author.Trim(),
+            CoverColor = coverColor.Trim(),
+            CoverUrl = coverUrl.Trim(),
+            SourceLink = string.IsNullOrWhiteSpace(sourceLink) ? null : sourceLink.Trim(),
+            CreatedByUserId = createdByUserId,
+            Status = status,
+        };
+        entity.StampCreated(utcNow, createdByUserId);
+        return entity;
+    }
+
+    /// <summary>Estimates reading time in minutes at 350 characters per minute.</summary>
+    public static int CalculateReadingTime(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return 1;
+        }
+
+        return Math.Max(1, (int)Math.Ceiling(content.Length / 350.0));
+    }
+
+    /// <summary>Trims, deduplicates, and caps article tags at 3 entries.</summary>
+    public static string[] NormalizeTags(IEnumerable<string>? tags)
+    {
+        if (tags is null)
+        {
+            return [];
+        }
+
+        return tags
+            .Select(t => t?.Trim() ?? string.Empty)
+            .Where(t => t.Length > 0)
+            .Select(t => t.Length > 40 ? t[..40] : t)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(3)
+            .ToArray();
+    }
 }
