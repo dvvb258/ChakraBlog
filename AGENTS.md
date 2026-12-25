@@ -14,10 +14,13 @@ This root file defines workspace-wide rules and cross-stack contracts. Subprojec
 ```text
 ChakraCore/
 ├── AGENTS.md                  # Workspace-wide governance and cross-stack contracts (this file)
-├── docker-compose.yml         # Local infrastructure: PostgreSQL 17
+├── docker-compose.yml         # Local infrastructure: PostgreSQL 17 (optional Seq via --profile full)
+├── docker-compose.prod.yml    # Production Compose stack using GHCR images
+├── .env.example               # Environment template for docker-compose.prod.yml
 ├── docs/
-│   ├── chakracore.md          # Authoritative backend architecture blueprint (SSOT)
-│   └── quickstart.md          # Unified local startup, DbUp SQL migrations, and full-stack debugging guide
+│   ├── chakracore.md          # Backend architecture blueprint
+│   ├── quickstart.md          # Unified local startup, DbUp SQL migrations, and full-stack debugging guide
+│   └── deploy.md              # Production deployment guide
 ├── chakra-api/                # .NET 10 Modular Monolith API (ChakraCore.slnx) — EF Core 10 + Dapper + DbUp
 │   └── AGENTS.md              # Backend architecture, Dapper/DbUp, DDD 4-layer, license, and anti-bloat rules
 └── chakra-web/                # React 19 + Vite 6 + shadcn/ui + Tailwind CSS v4 admin console
@@ -48,9 +51,8 @@ Changes that span backend endpoints and frontend consumers must preserve these s
 ## 4. Security, Licensing & Git Hygiene
 
 - **No Secrets in Git**: Never commit `.env`, `.env.local`, `appsettings.Local.json`, `secrets*.json`, keys, or `*.log` scratch files.
-- **Open-Source License Purity**: Keep dependencies MIT / Apache-2.0 friendly (notably `MediatR 12.5.0`, `FluentAssertions 7.x`, `Microsoft.EntityFrameworkCore 10.x`, `Npgsql.EntityFrameworkCore.PostgreSQL 10.x`, `EFCore.NamingConventions 10.x`, `Dapper`, and `dbup-postgresql` in `chakra-api/`).
-- **Minimalism & Anti-AI-Slop**: Prefer explicit, simple code over speculative plugin loaders, duplicate validation, redundant defaults, unused helper classes, empty hook methods, or filler XML/banner comments. Detailed backend rules live in [`chakra-api/AGENTS.md`](./chakra-api/AGENTS.md) and frontend rules in [`chakra-web/AGENTS.md`](./chakra-web/AGENTS.md).
-- **Keep Governance Tracked**: Always keep `AGENTS.md` files and `docs/` tracked in Git.
+- **Open-Source Licensing**: Keep core dependencies MIT / Apache-2.0 compatible (central versions are pinned in `chakra-api/Directory.Packages.props`).
+- **Keep It Simple**: Prefer explicit, minimal code over speculative abstractions, duplicate validation, or filler comments. See [`chakra-api/AGENTS.md`](./chakra-api/AGENTS.md) and [`chakra-web/AGENTS.md`](./chakra-web/AGENTS.md) for subproject conventions.
 
 ---
 

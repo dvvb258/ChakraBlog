@@ -27,29 +27,21 @@ public class ArchitectureGuardTests
     private static readonly Assembly[] DiscoveredModuleAssemblies = DiscoverModuleAssemblies(contractsOnly: false);
     private static readonly Assembly[] DiscoveredContractAssemblies = DiscoverModuleAssemblies(contractsOnly: true);
 
-    private static readonly Assembly[] AllSolutionAssemblies =
-    [
-        CoreAssembly,
-        InfrastructureAssembly,
-        ReportingAssembly,
-        WebAssembly,
-        HostAssembly,
-        .. DiscoveredModuleAssemblies,
-        .. DiscoveredContractAssemblies,
-    ];
-
     [Fact]
-    public void Solution_ShouldNotReference_Redis_Or_Snowflake()
+    public void ModulesAndWeb_ShouldNotDependOn_ConcreteCacheClients()
     {
-        var result = Types.InAssemblies(AllSolutionAssemblies)
+        var assemblies = new[] { WebAssembly, ReportingAssembly }
+            .Concat(DiscoveredModuleAssemblies)
+            .Concat(DiscoveredContractAssemblies)
+            .ToArray();
+
+        var result = Types.InAssemblies(assemblies)
             .ShouldNot()
-            .HaveDependencyOnAny(
-                "StackExchange.Redis",
-                "Yitter.IdGenerator")
+            .HaveDependencyOnAny("StackExchange.Redis")
             .GetResult();
 
         result.IsSuccessful.Should().BeTrue(
-            $"Simplified ChakraCore must stay free of Redis and Snowflake. Violating types: {FormatTypes(result)}");
+            $"Modules, Web, and Reporting must depend on ICacheService rather than concrete Redis clients. Plug Redis in via Infrastructure, an optional adapter package, or Host. Violating types: {FormatTypes(result)}");
     }
 
     [Fact]

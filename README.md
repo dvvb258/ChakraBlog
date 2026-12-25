@@ -4,7 +4,7 @@ A lean, full-stack modular-monolith foundation combining a **.NET 10** backend (
 
 ## Features
 
-- **Lean Modular Monolith**: Schema-isolated modules (`system`, `logging`) with explicit registration, DDD 4-layer structure, EF Core 10 + Dapper + embedded DbUp SQL migrations (no Code First migrations, no Redis/Snowflake required by default).
+- **Lean Modular Monolith**: Schema-isolated modules (`system`, `logging`) with explicit registration, DDD 4-layer structure, EF Core 10 + Dapper + embedded DbUp SQL migrations, and swappable `ICacheService` / `IStorageService` abstractions.
 - **Authentication & Session Security**: JWT access tokens, atomic refresh-token rotation with concurrent grace window and reuse-detection family revocation, IP rate limiting, single-flight frontend refresh, and password change session revocation.
 - **RBAC & Anti-Escalation**: Fine-grained `module:resource:action` permissions, dynamic menu trees driving frontend routes automatically, `<Can />` button gating, live cache invalidation on revocation, and server-side super-admin / ownership guards.
 - **Platform Capabilities**: System key-value configs with optimistic concurrency (`expectedVersion` / HTTP `409`), idempotency lock (`X-Idempotency-Key`), runtime white-label branding (`site.name`, `theme.primaryColor`, `theme.radius`), audit/exception logging, and generic report preview + PDF/Excel export.
@@ -17,7 +17,7 @@ ChakraCore/
 ├── chakra-api/              # .NET 10 modular monolith API (ChakraCore.slnx)
 ├── chakra-web/              # React 19 + Vite + TypeScript admin console
 ├── docs/
-│   ├── chakracore.md        # Architecture blueprint (SSOT)
+│   ├── chakracore.md        # Architecture blueprint
 │   ├── quickstart.md        # Local development & debugging guide
 │   └── deploy.md            # Production deployment using GitHub Actions images/archives
 ├── .github/workflows/

@@ -172,28 +172,9 @@ npm run build
 
 ---
 
-## 7. Quick Backend Smoke Script (PowerShell, Optional)
+## 7. Quick Verification
 
-```powershell
-$baseUrl = "http://localhost:57060"
-
-Invoke-RestMethod "$baseUrl/health/ready"
-Invoke-RestMethod "$baseUrl/api/system/configs/public" | ConvertTo-Json -Depth 5
-
-$loginBody = @{ username = "admin"; password = "Chakra@2026!" } | ConvertTo-Json
-$loginResp = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/auth/login" -ContentType "application/json" -Body $loginBody
-$headers = @{ Authorization = "Bearer $($loginResp.data.accessToken)" }
-
-Invoke-RestMethod -Uri "$baseUrl/api/auth/me" -Headers $headers | ConvertTo-Json -Depth 8
-Invoke-RestMethod -Uri "$baseUrl/api/admin/system/users" -Headers $headers | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Uri "$baseUrl/api/admin/system/roles" -Headers $headers | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Uri "$baseUrl/api/admin/system/menus" -Headers $headers | ConvertTo-Json -Depth 6
-Invoke-RestMethod -Uri "$baseUrl/api/admin/logging/audit-logs" -Headers $headers | ConvertTo-Json -Depth 5
-
-$refreshBody = @{ refreshToken = $loginResp.data.refreshToken } | ConvertTo-Json
-$refreshResp = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/auth/refresh" -ContentType "application/json" -Body $refreshBody
-Invoke-RestMethod -Method Post -Uri "$baseUrl/api/auth/logout" -Headers @{ Authorization = "Bearer $($refreshResp.data.accessToken)" } -ContentType "application/json" -Body "{}"
-```
+Once running, verify endpoints interactively via the Scalar API Reference at `http://localhost:57060/scalar/v1` (OpenAPI spec at `/openapi/v1.json`) and confirm readiness at `http://localhost:57060/health/ready`.
 
 ---
 
