@@ -22,6 +22,7 @@ COPY ["src/BuildingBlocks/Chakra.BuildingBlocks.Web/Chakra.BuildingBlocks.Web.cs
 COPY ["src/Modules/System/Chakra.Modules.System.Contracts/Chakra.Modules.System.Contracts.csproj", "src/Modules/System/Chakra.Modules.System.Contracts/"]
 COPY ["src/Modules/System/Chakra.Modules.System/Chakra.Modules.System.csproj", "src/Modules/System/Chakra.Modules.System/"]
 COPY ["src/Modules/Logging/Chakra.Modules.Logging/Chakra.Modules.Logging.csproj", "src/Modules/Logging/Chakra.Modules.Logging/"]
+COPY ["src/Modules/Blog/Chakra.Modules.Blog/Chakra.Modules.Blog.csproj", "src/Modules/Blog/Chakra.Modules.Blog/"]
 RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet restore "./src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj"
 COPY . .

@@ -14,6 +14,9 @@
   <Folder Name="/src/Modules/Logging/">
     <Project Path="src/Modules/Logging/Chakra.Modules.Logging/Chakra.Modules.Logging.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Blog/">
+    <Project Path="src/Modules/Blog/Chakra.Modules.Blog/Chakra.Modules.Blog.csproj" />
+  </Folder>
   <Folder Name="/src/Host/">
     <Project Path="src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj" />
   </Folder>

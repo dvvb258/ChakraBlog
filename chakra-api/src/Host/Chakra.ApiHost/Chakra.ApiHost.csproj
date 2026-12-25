@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\Modules\System\Chakra.Modules.System.Contracts\Chakra.Modules.System.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\System\Chakra.Modules.System\Chakra.Modules.System.csproj" />
     <ProjectReference Include="..\..\Modules\Logging\Chakra.Modules.Logging\Chakra.Modules.Logging.csproj" />
+    <ProjectReference Include="..\..\Modules\Blog\Chakra.Modules.Blog\Chakra.Modules.Blog.csproj" />
   </ItemGroup>
 
 </Project>

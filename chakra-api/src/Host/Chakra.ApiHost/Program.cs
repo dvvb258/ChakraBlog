@@ -8,6 +8,7 @@ using Chakra.BuildingBlocks.Web.Extensions;
 using Chakra.BuildingBlocks.Web.Middleware;
 using Chakra.BuildingBlocks.Web.Modularity;
 using Chakra.BuildingBlocks.Web.OpenApi;
+using Chakra.Modules.Blog;
 using Chakra.Modules.Logging;
 using Chakra.Modules.System;
 using FluentValidation;
@@ -40,7 +41,7 @@ public class Program
             .WriteTo.Console());
 
         // Explicit module list; add new business modules here in dependency order.
-        IWebChakraModule[] modules = [new SystemModule(), new LoggingModule()];
+        IWebChakraModule[] modules = [new SystemModule(), new LoggingModule(), new BlogModule()];
         builder.Services.AddSingleton<IModuleCatalog>(new ModuleCatalog(modules));
 
         builder.Services.AddBuildingBlocksInfrastructure(builder.Configuration);
