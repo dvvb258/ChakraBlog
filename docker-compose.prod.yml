@@ -7,20 +7,20 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-chakracore}
+      POSTGRES_DB: ${POSTGRES_DB:-chakrablog}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-chakracore}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-chakrablog}"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   # One-shot schema migration & initial seed job; completes before api starts.
   migrate:
-    image: ${API_IMAGE:-ghcr.io/dvvb258/chakracore-api:latest}
+    image: ${API_IMAGE:-ghcr.io/dvvb258/chakrablog-api:latest}
     restart: "no"
     command: ["--migrate-only"]
     depends_on:
@@ -28,7 +28,7 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-chakracore};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required};Keepalive=30;Minimum Pool Size=1;Connection Idle Lifetime=300;
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-chakrablog};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required};Keepalive=30;Minimum Pool Size=1;Connection Idle Lifetime=300;
       Database__AutoMigrate: "false"
       JwtSettings__Secret: ${JWT_SECRET:?JWT_SECRET (>= 32 chars) is required}
       Identity__SeedAdmin__Enabled: ${SEED_ADMIN_ENABLED:-true}
@@ -36,18 +36,18 @@ services:
       Identity__SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:-}
 
   api:
-    image: ${API_IMAGE:-ghcr.io/dvvb258/chakracore-api:latest}
+    image: ${API_IMAGE:-ghcr.io/dvvb258/chakrablog-api:latest}
     restart: unless-stopped
     depends_on:
       migrate:
         condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-chakracore};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required};Keepalive=30;Minimum Pool Size=1;Connection Idle Lifetime=300;
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-chakrablog};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required};Keepalive=30;Minimum Pool Size=1;Connection Idle Lifetime=300;
       Database__AutoMigrate: "false"
       ReverseProxy__TrustPrivateNetworks: "true"
-      JwtSettings__Issuer: ${JWT_ISSUER:-ChakraCore}
-      JwtSettings__Audience: ${JWT_AUDIENCE:-ChakraCore.Clients}
+      JwtSettings__Issuer: ${JWT_ISSUER:-ChakraBlog}
+      JwtSettings__Audience: ${JWT_AUDIENCE:-ChakraBlog.Clients}
       JwtSettings__Secret: ${JWT_SECRET:?JWT_SECRET (>= 32 chars) is required}
       Identity__SeedAdmin__Enabled: "false"
       Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:-http://localhost:8080}
@@ -55,7 +55,7 @@ services:
       - api_uploads:/app/uploads
 
   web:
-    image: ${WEB_IMAGE:-ghcr.io/dvvb258/chakracore-web:latest}
+    image: ${WEB_IMAGE:-ghcr.io/dvvb258/chakrablog-web:latest}
     restart: unless-stopped
     depends_on:
       api:

@@ -59,7 +59,7 @@ jobs:
       - id: tags
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ needs.prepare.outputs.owner }}/chakracore-api
+          images: ghcr.io/${{ needs.prepare.outputs.owner }}/chakrablog-api
           tags: |
             type=raw,value=${{ needs.prepare.outputs.version }}
             type=raw,value=latest,enable=${{ needs.prepare.outputs.is_tag == 'true' }}
@@ -92,7 +92,7 @@ jobs:
       - id: tags
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ needs.prepare.outputs.owner }}/chakracore-web
+          images: ghcr.io/${{ needs.prepare.outputs.owner }}/chakrablog-web
           tags: |
             type=raw,value=${{ needs.prepare.outputs.version }}
             type=raw,value=latest,enable=${{ needs.prepare.outputs.is_tag == 'true' }}
@@ -129,7 +129,7 @@ jobs:
         run: |
           dotnet publish src/Host/Chakra.ApiHost/Chakra.ApiHost.csproj \
             -c Release \
-            -o ../artifacts/chakracore-api \
+            -o ../artifacts/chakrablog-api \
             /p:UseAppHost=false
 
       - name: Build frontend static bundle
@@ -140,23 +140,23 @@ jobs:
           npm ci
           npm run typecheck
           npm run build
-          mkdir -p ../artifacts/chakracore-web
-          cp -r dist/. ../artifacts/chakracore-web/
-          cp nginx.conf ../artifacts/chakracore-web/nginx.conf
+          mkdir -p ../artifacts/chakrablog-web
+          cp -r dist/. ../artifacts/chakrablog-web/
+          cp nginx.conf ../artifacts/chakrablog-web/nginx.conf
 
       - name: Create tarballs
         run: |
           VERSION="${{ needs.prepare.outputs.version }}"
-          tar -czf "chakracore-api-${VERSION}.tar.gz" -C artifacts/chakracore-api .
-          tar -czf "chakracore-web-${VERSION}.tar.gz" -C artifacts/chakracore-web .
+          tar -czf "chakrablog-api-${VERSION}.tar.gz" -C artifacts/chakrablog-api .
+          tar -czf "chakrablog-web-${VERSION}.tar.gz" -C artifacts/chakrablog-web .
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: chakracore-release-${{ needs.prepare.outputs.version }}
+          name: chakrablog-release-${{ needs.prepare.outputs.version }}
           path: |
-            chakracore-api-*.tar.gz
-            chakracore-web-*.tar.gz
+            chakrablog-api-*.tar.gz
+            chakrablog-web-*.tar.gz
             docker-compose.prod.yml
             .env.example
 
@@ -166,7 +166,7 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            chakracore-api-*.tar.gz
-            chakracore-web-*.tar.gz
+            chakrablog-api-*.tar.gz
+            chakrablog-web-*.tar.gz
             docker-compose.prod.yml
             .env.example
