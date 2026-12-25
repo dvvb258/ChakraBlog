@@ -9,8 +9,8 @@ This guide covers deploying **ChakraCore** using the artifacts produced by [`.gi
 The `Release & Package` workflow runs automatically when you push a version tag, or manually from the **Actions** tab (`workflow_dispatch`):
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag <version>
+git push origin <version>
 ```
 
 It produces:
@@ -113,8 +113,8 @@ Requirements on the server:
 
 ```bash
 sudo mkdir -p /opt/chakracore/api /var/www/chakracore-web
-sudo tar -xzf chakracore-api-v0.1.0.tar.gz -C /opt/chakracore/api
-sudo tar -xzf chakracore-web-v0.1.0.tar.gz -C /var/www/chakracore-web
+sudo tar -xzf chakracore-api-<version>.tar.gz -C /opt/chakracore/api
+sudo tar -xzf chakracore-web-<version>.tar.gz -C /var/www/chakracore-web
 ```
 
 ### 3.2 Configure Environment & Run Migrations
