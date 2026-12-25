@@ -24,7 +24,8 @@ ChakraCore/
 │   ├── ci.yml               # Build, test, typecheck, and bundle verification
 │   └── release.yml          # GHCR Docker images + release tarball packaging
 ├── docker-compose.yml       # Local PostgreSQL 17 (+ optional Seq)
-└── docker-compose.prod.yml  # Production stack using GHCR images
+├── docker-compose.prod.yml  # Production stack using GHCR images
+└── .env.example             # Environment template for docker-compose.prod.yml
 ```
 
 ## Quick Start (Local Development)

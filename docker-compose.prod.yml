@@ -1,6 +1,6 @@
 # Production Compose stack using pre-built GHCR images from GitHub Actions.
 # Required variables: POSTGRES_PASSWORD, JWT_SECRET (>= 32 chars), SEED_ADMIN_PASSWORD (when seeding is enabled).
-# Usage: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+# Usage: cp .env.example .env && docker compose -f docker-compose.prod.yml up -d
 
 services:
   postgres:

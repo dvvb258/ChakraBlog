@@ -22,6 +22,7 @@ It produces:
   - `chakracore-api-<version>.tar.gz` (framework-dependent .NET 10 publish output)
   - `chakracore-web-<version>.tar.gz` (built static `dist/` bundle + sample `nginx.conf`)
   - `docker-compose.prod.yml`
+  - `.env.example`
 
 > If your repository is private, run `docker login ghcr.io` on the target server with a Personal Access Token (`read:packages`). For public repositories, set package visibility to **Public** under GitHub Packages settings.
 
@@ -31,42 +32,46 @@ It produces:
 
 ### 2.1 Prepare Environment File
 
-Download `docker-compose.prod.yml` (or copy it from the repository) and create `.env.prod` next to it:
+Copy [`.env.example`](../.env.example) to `.env` next to `docker-compose.prod.yml` and replace every `CHANGE_ME_*` value (Docker Compose automatically loads `.env` from the same directory). Leaving `CHANGE_ME` values in place is **intentionally rejected at startup** outside `Development` to prevent deploying with known template secrets.
 
-```dotenv
-# Optional: override image tag (defaults to latest)
-API_IMAGE=ghcr.io/dvvb258/chakracore-api:v1.0.0
-WEB_IMAGE=ghcr.io/dvvb258/chakracore-web:v1.0.0
-
-# Public port and browser origin (used for CORS)
-WEB_PORT=8080
-PUBLIC_ORIGIN=http://your-domain-or-ip:8080
-
-# PostgreSQL
-POSTGRES_DB=chakracore
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=replace-with-strong-db-password
-
-# JWT signing key (MUST be at least 32 characters; placeholder values are rejected at startup)
-JWT_SECRET=replace-with-a-random-secret-at-least-32-chars-long
-
-# Initial super-admin seed (only runs when no active super-admin exists in system.users)
-SEED_ADMIN_ENABLED=true
-SEED_ADMIN_USERNAME=admin
-SEED_ADMIN_PASSWORD=replace-with-strong-admin-password
-```
-
-Generate a secure `JWT_SECRET`:
+**Option 1 — Copy and edit manually:**
 
 ```bash
-openssl rand -base64 48
+cp .env.example .env
+# Edit POSTGRES_PASSWORD, JWT_SECRET (>= 32 chars), and SEED_ADMIN_PASSWORD in .env
 ```
+
+**Option 2 — One-line generation (Linux / macOS / Git Bash):**
+
+```bash
+cp .env.example .env \
+  && sed -i.bak "s|CHANGE_ME_STRONG_DB_PASSWORD|$(openssl rand -hex 16)|" .env \
+  && sed -i.bak "s|CHANGE_ME_GENERATE_WITH_OPENSSL_RAND_HEX_32|$(openssl rand -hex 32)|" .env \
+  && sed -i.bak "s|CHANGE_ME_STRONG_ADMIN_PASSWORD|$(openssl rand -base64 18)|" .env \
+  && rm -f .env.bak \
+  && grep -E "^(POSTGRES_PASSWORD|SEED_ADMIN_USERNAME|SEED_ADMIN_PASSWORD)=" .env
+```
+
+**Option 2 — One-line generation (PowerShell):**
+
+```powershell
+$pg = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(16)).ToLower()
+$jwt = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()
+$admin = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(18))
+(Get-Content .env.example) `
+  -replace 'CHANGE_ME_STRONG_DB_PASSWORD', $pg `
+  -replace 'CHANGE_ME_GENERATE_WITH_OPENSSL_RAND_HEX_32', $jwt `
+  -replace 'CHANGE_ME_STRONG_ADMIN_PASSWORD', $admin | Set-Content .env
+Select-String -Path .env -Pattern '^(POSTGRES_PASSWORD|SEED_ADMIN_USERNAME|SEED_ADMIN_PASSWORD)='
+```
+
+> `POSTGRES_PASSWORD` only takes effect when the `pgdata` volume is initialized for the first time. Changing `.env` later does not update an existing PostgreSQL user's password.
 
 ### 2.2 Start the Stack
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.prod pull
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 What happens automatically:
@@ -87,11 +92,11 @@ Open `http://<server-ip>:8080` and sign in with `SEED_ADMIN_USERNAME` / `SEED_AD
 ### 2.4 Upgrading to a New Version
 
 1. Back up PostgreSQL before upgrading.
-2. Update `API_IMAGE` and `WEB_IMAGE` in `.env.prod` (e.g. `v1.1.0`).
+2. Update `API_IMAGE` and `WEB_IMAGE` in `.env` (e.g. `v1.1.0`).
 3. Pull and recreate (`migrate` re-runs automatically and applies only pending SQL scripts):
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file .env.prod pull
-   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+   docker compose -f docker-compose.prod.yml pull
+   docker compose -f docker-compose.prod.yml up -d
    ```
 
 ---
