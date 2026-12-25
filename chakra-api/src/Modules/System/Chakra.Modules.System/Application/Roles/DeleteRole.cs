@@ -34,12 +34,12 @@ public sealed class DeleteRoleHandler(
             return Result.Failure("SYSTEM.SYSTEM_ROLE_LOCKED", "Built-in system roles cannot be deleted.");
         }
 
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        var ownershipError = await IdentityAuthorityGuard.EnsureCallerOwnsRolePermissionsAsync(
+        var ownershipError = await SystemAuthorityGuard.EnsureCallerOwnsRolePermissionsAsync(
             dbContext,
             callerPerms,
             role.Id,

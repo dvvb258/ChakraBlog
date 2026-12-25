@@ -70,19 +70,19 @@ public sealed class UpdateUserHandler(
             return Result<UserSummaryDto>.Failure("SYSTEM.CANNOT_DISABLE_SELF", "You cannot disable your own active account.");
         }
 
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        if ((user.IsSuperAdmin || request.IsSuperAdmin) && !IdentityAuthorityGuard.IsSuperAdminCaller(callerPerms))
+        if ((user.IsSuperAdmin || request.IsSuperAdmin) && !SystemAuthorityGuard.IsSuperAdminCaller(callerPerms))
         {
             return Result<UserSummaryDto>.Forbidden(
                 "SYSTEM.FORBIDDEN_SUPER_ADMIN",
                 "Only active super-administrators can modify super-admin accounts or flags.");
         }
 
-        var userOwnershipError = await IdentityAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
+        var userOwnershipError = await SystemAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
             dbContext,
             callerPerms,
             user.Id,
@@ -98,7 +98,7 @@ public sealed class UpdateUserHandler(
                 "SELECT pg_advisory_xact_lock(hashtext('system:super-admin:mutation'));",
                 cancellationToken);
 
-            if (!await IdentityAuthorityGuard.HasAnotherActiveSuperAdminAsync(dbContext, user.Id, cancellationToken))
+            if (!await SystemAuthorityGuard.HasAnotherActiveSuperAdminAsync(dbContext, user.Id, cancellationToken))
             {
                 return Result<UserSummaryDto>.Failure(
                     "SYSTEM.LAST_SUPER_ADMIN",

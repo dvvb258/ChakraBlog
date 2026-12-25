@@ -34,7 +34,7 @@ public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePas
             .NotEmpty()
             .MinimumLength(8)
             .MaximumLength(128)
-            .Must(IdentityAuthorityGuard.MeetsPasswordComplexity)
+            .Must(SystemAuthorityGuard.MeetsPasswordComplexity)
             .WithMessage("Password must include at least 3 of: uppercase letters, lowercase letters, digits, and symbols.");
     }
 }

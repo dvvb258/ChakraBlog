@@ -100,7 +100,7 @@ internal static class MenuHierarchyHelper
         }
 
         var trimmed = permissionCode.Trim();
-        var validCodes = IdentityAuthorityGuard.CollectPermissionCodes(permissionProviders);
+        var validCodes = SystemAuthorityGuard.CollectPermissionCodes(permissionProviders);
 
         if (!validCodes.Contains(trimmed))
         {

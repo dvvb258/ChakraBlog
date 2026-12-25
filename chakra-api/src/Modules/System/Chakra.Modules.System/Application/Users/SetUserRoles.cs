@@ -54,19 +54,19 @@ public sealed class SetUserRolesHandler(
             return Result.NotFound("SYSTEM.USER_NOT_FOUND", $"User '{request.UserId}' was not found.");
         }
 
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        if (user.IsSuperAdmin && !IdentityAuthorityGuard.IsSuperAdminCaller(callerPerms))
+        if (user.IsSuperAdmin && !SystemAuthorityGuard.IsSuperAdminCaller(callerPerms))
         {
             return Result.Forbidden(
                 "SYSTEM.FORBIDDEN_SUPER_ADMIN",
                 "Only active super-administrators can modify roles of a super-admin.");
         }
 
-        var userOwnershipError = await IdentityAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
+        var userOwnershipError = await SystemAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
             dbContext,
             callerPerms,
             user.Id,
@@ -77,7 +77,7 @@ public sealed class SetUserRolesHandler(
         }
 
         var roleIds = request.RoleIds.Distinct().ToArray();
-        var roleValidation = await IdentityAuthorityGuard.ValidateRoleAssignmentAsync(
+        var roleValidation = await SystemAuthorityGuard.ValidateRoleAssignmentAsync(
             dbContext,
             callerPerms,
             roleIds,

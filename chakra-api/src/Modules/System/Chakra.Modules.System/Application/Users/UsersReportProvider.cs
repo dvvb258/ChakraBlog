@@ -19,7 +19,7 @@ public sealed class UsersReportProvider(
     private static readonly ReportDefinition Definition = new(
         Key: "system.users",
         Title: "System User Directory & Status Report",
-        Subtitle: "Identity Module · Account Ledger & RBAC Role Summary",
+        Subtitle: "System Module · Account Ledger & RBAC Role Summary",
         Orientation: ReportOrientation.Landscape,
         Columns:
         [

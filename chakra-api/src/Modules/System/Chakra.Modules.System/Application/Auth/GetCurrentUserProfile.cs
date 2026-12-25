@@ -89,7 +89,7 @@ public sealed class GetCurrentUserProfileHandler(
             .ToListAsync(cancellationToken);
 
         var roles = roleRows.Select(r => r.Code).Distinct(StringComparer.Ordinal).OrderBy(x => x).ToList();
-        var activePermissionSet = IdentityAuthorityGuard.CollectPermissionCodes(permissionProviders);
+        var activePermissionSet = SystemAuthorityGuard.CollectPermissionCodes(permissionProviders);
         var grantedSet = await permissionChecker.GetUserPermissionsAsync(user.Id, cancellationToken);
         var isSuperAdmin = user.IsSuperAdmin;
 

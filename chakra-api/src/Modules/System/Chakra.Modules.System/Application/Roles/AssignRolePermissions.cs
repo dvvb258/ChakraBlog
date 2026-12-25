@@ -48,18 +48,18 @@ public sealed class AssignRolePermissionsHandler(
             return Result.NotFound("SYSTEM.ROLE_NOT_FOUND", $"Role '{request.RoleId}' was not found.");
         }
 
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        var roleGuardError = IdentityAuthorityGuard.ValidateSystemRoleModification(role.Code, role.IsSystem, callerPerms);
+        var roleGuardError = SystemAuthorityGuard.ValidateSystemRoleModification(role.Code, role.IsSystem, callerPerms);
         if (roleGuardError is not null)
         {
             return roleGuardError;
         }
 
-        var validCodes = IdentityAuthorityGuard.CollectPermissionCodes(permissionProviders);
+        var validCodes = SystemAuthorityGuard.CollectPermissionCodes(permissionProviders);
         var requestedCodes = request.PermissionCodes
             .Where(c => !string.IsNullOrWhiteSpace(c))
             .Select(c => c.Trim())
@@ -79,7 +79,7 @@ public sealed class AssignRolePermissionsHandler(
             .ToListAsync(cancellationToken);
         var existingCodes = existing.Select(rp => rp.PermissionCode).ToHashSet(StringComparer.Ordinal);
 
-        if (!IdentityAuthorityGuard.IsSuperAdminCaller(callerPerms))
+        if (!SystemAuthorityGuard.IsSuperAdminCaller(callerPerms))
         {
             var unownedRequested = requestedCodes.Where(c => !callerPerms.Contains(c)).ToArray();
             var unownedExisting = existingCodes.Where(c => !callerPerms.Contains(c)).ToArray();

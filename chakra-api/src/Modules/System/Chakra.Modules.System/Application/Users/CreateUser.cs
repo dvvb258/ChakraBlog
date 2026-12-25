@@ -40,7 +40,7 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
             .NotEmpty()
             .MinimumLength(8)
             .MaximumLength(128)
-            .Must(IdentityAuthorityGuard.MeetsPasswordComplexity)
+            .Must(SystemAuthorityGuard.MeetsPasswordComplexity)
             .WithMessage("Password must include at least 3 of: uppercase letters, lowercase letters, digits, and symbols.");
         RuleFor(x => x.Nickname).NotEmpty().MaximumLength(128);
         RuleFor(x => x.Email)
@@ -66,12 +66,12 @@ public sealed class CreateUserHandler(
     /// <inheritdoc />
     public async Task<Result<UserSummaryDto>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        if (request.IsSuperAdmin && !IdentityAuthorityGuard.IsSuperAdminCaller(callerPerms))
+        if (request.IsSuperAdmin && !SystemAuthorityGuard.IsSuperAdminCaller(callerPerms))
         {
             return Result<UserSummaryDto>.Forbidden(
                 "SYSTEM.FORBIDDEN_SUPER_ADMIN",
@@ -100,7 +100,7 @@ public sealed class CreateUserHandler(
         }
 
         var roleIds = request.RoleIds?.Distinct().ToArray() ?? [];
-        var roleValidation = await IdentityAuthorityGuard.ValidateRoleAssignmentAsync(
+        var roleValidation = await SystemAuthorityGuard.ValidateRoleAssignmentAsync(
             dbContext,
             callerPerms,
             roleIds,

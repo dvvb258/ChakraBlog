@@ -53,7 +53,7 @@ public class QuestPdfReportRendererTests
         Definition = new ReportDefinition(
             Key: "system.users",
             Title: "System User Directory Report (用户台账)",
-            Subtitle: "Identity Module · Account Summary",
+            Subtitle: "System Module · Account Summary",
             Orientation: ReportOrientation.Landscape,
             Columns:
             [

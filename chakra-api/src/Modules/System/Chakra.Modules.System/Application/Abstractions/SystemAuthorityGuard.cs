@@ -10,7 +10,7 @@ namespace Chakra.Modules.System.Application.Abstractions;
 /// <summary>
 /// Shared privilege-escalation, system-role protection, and super-admin safeguards across System RBAC handlers.
 /// </summary>
-internal static class IdentityAuthorityGuard
+internal static class SystemAuthorityGuard
 {
     internal static HashSet<string> CollectPermissionCodes(IEnumerable<IPermissionDefinitionProvider> providers) =>
         providers

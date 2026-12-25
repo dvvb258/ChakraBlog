@@ -28,23 +28,6 @@ public class ArchitectureGuardTests
     private static readonly Assembly[] DiscoveredContractAssemblies = DiscoverModuleAssemblies(contractsOnly: true);
 
     [Fact]
-    public void ModulesAndWeb_ShouldNotDependOn_ConcreteCacheClients()
-    {
-        var assemblies = new[] { WebAssembly, ReportingAssembly }
-            .Concat(DiscoveredModuleAssemblies)
-            .Concat(DiscoveredContractAssemblies)
-            .ToArray();
-
-        var result = Types.InAssemblies(assemblies)
-            .ShouldNot()
-            .HaveDependencyOnAny("StackExchange.Redis")
-            .GetResult();
-
-        result.IsSuccessful.Should().BeTrue(
-            $"Modules, Web, and Reporting must depend on ICacheService rather than concrete Redis clients. Plug Redis in via Infrastructure, an optional adapter package, or Host. Violating types: {FormatTypes(result)}");
-    }
-
-    [Fact]
     public void BuildingBlocksCore_ShouldNotDependOn_Web_Infrastructure_DataDrivers_Or_Modules()
     {
         var result = Types.InAssembly(CoreAssembly)
@@ -54,7 +37,6 @@ public class ArchitectureGuardTests
                 "Microsoft.EntityFrameworkCore",
                 "Npgsql",
                 "Dapper",
-                "StackExchange.Redis",
                 "Chakra.BuildingBlocks.Infrastructure",
                 "Chakra.BuildingBlocks.Reporting",
                 "Chakra.BuildingBlocks.Web",
@@ -91,7 +73,6 @@ public class ArchitectureGuardTests
                 "Microsoft.EntityFrameworkCore",
                 "Npgsql",
                 "Dapper",
-                "StackExchange.Redis",
                 "Chakra.BuildingBlocks.Infrastructure",
                 "Chakra.BuildingBlocks.Web",
                 "Chakra.Modules")

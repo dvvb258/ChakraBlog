@@ -38,7 +38,7 @@ public sealed class UpdateRoleHandler(
             return Result<RoleDto>.NotFound("SYSTEM.ROLE_NOT_FOUND", $"Role '{request.RoleId}' was not found.");
         }
 
-        var accessError = await IdentityAuthorityGuard.EnsureCanModifyRoleAsync(
+        var accessError = await SystemAuthorityGuard.EnsureCanModifyRoleAsync(
             currentUser,
             permissionChecker,
             role.Code,

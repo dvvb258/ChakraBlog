@@ -66,7 +66,7 @@ public sealed class SystemDataSeeder : IDataSeeder
         await EnsureDefaultConfigsAsync(cancellationToken);
         var superAdminRoleId = await EnsureBuiltInRolesAsync(cancellationToken);
         await EnsureDefaultSuperAdminAsync(superAdminRoleId, cancellationToken);
-        var validPermissions = IdentityAuthorityGuard.CollectPermissionCodes(_permissionProviders);
+        var validPermissions = SystemAuthorityGuard.CollectPermissionCodes(_permissionProviders);
         var activeMenuIds = await SyncMenusAsync(validPermissions, cancellationToken);
         await SyncPermissionBindingsAsync(superAdminRoleId, activeMenuIds, validPermissions, cancellationToken);
     }

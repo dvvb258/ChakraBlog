@@ -40,19 +40,19 @@ public sealed class DeleteUserHandler(
             return Result.NotFound("SYSTEM.USER_NOT_FOUND", $"User '{request.UserId}' was not found.");
         }
 
-        var callerPerms = await IdentityAuthorityGuard.GetCallerPermissionsAsync(
+        var callerPerms = await SystemAuthorityGuard.GetCallerPermissionsAsync(
             currentUser,
             permissionChecker,
             cancellationToken);
 
-        if (user.IsSuperAdmin && !IdentityAuthorityGuard.IsSuperAdminCaller(callerPerms))
+        if (user.IsSuperAdmin && !SystemAuthorityGuard.IsSuperAdminCaller(callerPerms))
         {
             return Result.Forbidden(
                 "SYSTEM.FORBIDDEN_SUPER_ADMIN",
                 "Only active super-administrators can delete a super-admin account.");
         }
 
-        var userOwnershipError = await IdentityAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
+        var userOwnershipError = await SystemAuthorityGuard.EnsureCallerOwnsUserPermissionsAsync(
             dbContext,
             callerPerms,
             user.Id,
@@ -68,7 +68,7 @@ public sealed class DeleteUserHandler(
                 "SELECT pg_advisory_xact_lock(hashtext('system:super-admin:mutation'));",
                 cancellationToken);
 
-            if (!await IdentityAuthorityGuard.HasAnotherActiveSuperAdminAsync(dbContext, user.Id, cancellationToken))
+            if (!await SystemAuthorityGuard.HasAnotherActiveSuperAdminAsync(dbContext, user.Id, cancellationToken))
             {
                 return Result.Failure(
                     "SYSTEM.LAST_SUPER_ADMIN",
