@@ -41,7 +41,7 @@ public static class HostServiceCollectionExtensions
                 .AllowCredentials()
                 .AllowAnyMethod()
                 .AllowAnyHeader()
-                .WithExposedHeaders("Authorization", TraceContextMiddleware.TraceIdHeaderName)));
+                .WithExposedHeaders("Authorization", "Content-Disposition", TraceContextMiddleware.TraceIdHeaderName)));
 
         return true;
     }

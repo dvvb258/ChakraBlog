@@ -46,6 +46,7 @@ export interface ReportDefinition {
   footerNote?: string | null;
   preparedByLabel?: string | null;
   approvedByLabel?: string | null;
+  badgeTones?: Record<string, string> | null;
 }
 
 export interface ReportDocument {
@@ -57,6 +58,8 @@ export interface ReportDocument {
   totalRows: number;
   pageIndex: number;
   pageSize: number;
+  isTruncated?: boolean;
+  exportLimit?: number | null;
   generatedAtUtc: string;
 }
 

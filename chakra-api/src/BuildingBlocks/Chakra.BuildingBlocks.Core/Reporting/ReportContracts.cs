@@ -85,6 +85,7 @@ public sealed record ReportSummaryItem(string Label, string Value);
 /// <param name="FooterNote">Optional footer disclaimer or note.</param>
 /// <param name="PreparedByLabel">Optional preparer signature label.</param>
 /// <param name="ApprovedByLabel">Optional reviewer signature label.</param>
+/// <param name="BadgeTones">Optional mapping from badge display text to semantic tone (<c>primary</c>, <c>success</c>, <c>warning</c>, <c>danger</c>, <c>neutral</c>).</param>
 public sealed record ReportDefinition(
     string Key,
     string Title,
@@ -93,7 +94,8 @@ public sealed record ReportDefinition(
     IReadOnlyList<ReportColumnDefinition> Columns,
     string? FooterNote = null,
     string? PreparedByLabel = "Prepared By",
-    string? ApprovedByLabel = "Reviewed By");
+    string? ApprovedByLabel = "Reviewed By",
+    IReadOnlyDictionary<string, string>? BadgeTones = null);
 
 /// <summary>
 /// Complete materialized report payload shared by HTML preview and backend PDF rendering.
@@ -123,6 +125,12 @@ public sealed record ReportDocument
 
     /// <summary>Page size used when building <see cref="Rows"/>.</summary>
     public int PageSize { get; init; } = 50;
+
+    /// <summary>True when an export or full-preview query capped rows below <see cref="TotalRows"/>.</summary>
+    public bool IsTruncated { get; init; }
+
+    /// <summary>Maximum row count applied when exporting or running a full preview.</summary>
+    public int? ExportLimit { get; init; }
 
     /// <summary>UTC timestamp when the report was generated.</summary>
     public DateTimeOffset GeneratedAtUtc { get; init; }

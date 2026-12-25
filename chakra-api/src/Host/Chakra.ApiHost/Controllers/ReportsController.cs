@@ -47,7 +47,7 @@ public sealed class ReportsController(
             return FromResult(Result.Failure("REPORT.INVALID_PAGINATION", "pageIndex must be at least 1."));
         }
 
-        if (pageSize is < 1 or > MaxPreviewPageSize)
+        if (!all && pageSize is < 1 or > MaxPreviewPageSize)
         {
             return FromResult(Result.Failure("REPORT.INVALID_PAGINATION", $"pageSize must be between 1 and {MaxPreviewPageSize}."));
         }
@@ -58,7 +58,11 @@ public sealed class ReportsController(
             return errorResult;
         }
 
-        var request = new ReportRequest(ExtractFilters(), pageIndex, pageSize, ForExport: all);
+        var request = new ReportRequest(
+            ExtractFilters(),
+            all ? 1 : pageIndex,
+            all ? MaxPreviewPageSize : pageSize,
+            ForExport: all);
         var document = await provider!.BuildAsync(request, cancellationToken);
         return FromResult(Result.Success(document));
     }

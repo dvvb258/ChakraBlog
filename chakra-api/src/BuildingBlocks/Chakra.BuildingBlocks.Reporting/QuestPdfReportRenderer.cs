@@ -1,3 +1,4 @@
+using System.Globalization;
 using Chakra.BuildingBlocks.Core.Reporting;
 using QuestPDF.Drawing;
 using QuestPDF.Fluent;
@@ -86,7 +87,7 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                             }
                         });
 
-                        row.ConstantItem(190).AlignRight().Column(metaCol =>
+                        row.ConstantItem(210).AlignRight().Column(metaCol =>
                         {
                             metaCol.Item().AlignRight().Text($"Report: {definition.Key}").FontSize(7.5f).FontColor(MutedTextColor);
                             metaCol.Item().AlignRight().Text($"Generated: {document.GeneratedAtUtc.UtcDateTime:yyyy-MM-dd HH:mm:ss} UTC").FontSize(7.5f).FontColor(MutedTextColor);
@@ -145,6 +146,20 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                         });
                     }
 
+                    if (document.IsTruncated && document.ExportLimit.HasValue)
+                    {
+                        contentCol.Item()
+                            .PaddingBottom(8)
+                            .Background("#FFFBEB")
+                            .Border(0.75f)
+                            .BorderColor("#FCD34D")
+                            .PaddingHorizontal(8)
+                            .PaddingVertical(4)
+                            .Text($"Output capped at {document.ExportLimit.Value} of {document.TotalRows} matching rows. Narrow your filters to export the complete dataset.")
+                            .FontSize(7.5f)
+                            .FontColor("#92400E");
+                    }
+
                     contentCol.Item().Table(table =>
                     {
                         table.ColumnsDefinition(cols =>
@@ -195,7 +210,7 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                                 foreach (var column in columns)
                                 {
                                     row.TryGetValue(column.Key, out var rawValue);
-                                    var displayValue = string.IsNullOrEmpty(rawValue) ? "—" : rawValue;
+                                    var displayValue = FormatCellValue(rawValue, column.DataType);
 
                                     var cell = table.Cell()
                                         .Background(background)
@@ -204,13 +219,24 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
                                         .PaddingVertical(4)
                                         .PaddingHorizontal(5);
 
-                                    var textSpan = ApplyAlignment(cell, column.Align)
-                                        .Text(displayValue)
-                                        .FontSize(8);
-
-                                    if (column.DataType == ReportColumnType.Badge)
+                                    if (column.DataType == ReportColumnType.Badge && displayValue != "—")
                                     {
-                                        textSpan.SemiBold();
+                                        var (badgeBg, badgeFg) = ResolveBadgeColors(displayValue, definition.BadgeTones);
+                                        ApplyAlignment(cell, column.Align)
+                                            .Element(badgeHost => badgeHost
+                                                .Background(badgeBg)
+                                                .PaddingHorizontal(5)
+                                                .PaddingVertical(1.5f)
+                                                .Text(displayValue)
+                                                .FontSize(7.5f)
+                                                .SemiBold()
+                                                .FontColor(badgeFg));
+                                    }
+                                    else
+                                    {
+                                        ApplyAlignment(cell, column.Align)
+                                            .Text(displayValue)
+                                            .FontSize(8);
                                     }
                                 }
                             }
@@ -289,4 +315,58 @@ public sealed class QuestPdfReportRenderer : IReportPdfRenderer
         ReportAlign.Right => container.AlignRight(),
         _ => container.AlignLeft(),
     };
+
+    private static string FormatCellValue(string? rawValue, ReportColumnType dataType)
+    {
+        if (string.IsNullOrEmpty(rawValue))
+        {
+            return "—";
+        }
+
+        if (dataType == ReportColumnType.DateTime
+            && DateTimeOffset.TryParse(rawValue, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
+        {
+            return dt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        return rawValue;
+    }
+
+    private static (string Background, string Foreground) ResolveBadgeColors(
+        string value,
+        IReadOnlyDictionary<string, string>? badgeTones)
+    {
+        var tone = LookupBadgeTone(value, badgeTones);
+        return tone switch
+        {
+            "primary" => ("#E4EFF2", "#0C3D4A"),
+            "success" => ("#E7F5E4", "#1F6118"),
+            "warning" => ("#FFFAEB", "#B54708"),
+            "danger" => ("#FEF3F2", "#B42318"),
+            _ => ("#EEF0F4", "#334155"),
+        };
+    }
+
+    private static string LookupBadgeTone(string value, IReadOnlyDictionary<string, string>? badgeTones)
+    {
+        if (badgeTones is null || badgeTones.Count == 0)
+        {
+            return "neutral";
+        }
+
+        if (badgeTones.TryGetValue(value, out var direct))
+        {
+            return direct.Trim().ToLowerInvariant();
+        }
+
+        foreach (var (key, tone) in badgeTones)
+        {
+            if (string.Equals(key, value.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return tone.Trim().ToLowerInvariant();
+            }
+        }
+
+        return "neutral";
+    }
 }

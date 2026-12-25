@@ -199,9 +199,11 @@ export default function UsersPage() {
           <p className="text-sm text-muted-foreground">Manage accounts, status, and RBAC role assignments.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setReportOpen(true)}>
-            <Printer className="h-4 w-4" /> Print / Report
-          </Button>
+          <Can permission="system:user:view">
+            <Button variant="outline" onClick={() => setReportOpen(true)}>
+              <Printer className="h-4 w-4" /> Print / Report
+            </Button>
+          </Can>
           <Can permission="system:user:manage">
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4" /> New User
@@ -323,7 +325,7 @@ export default function UsersPage() {
       </AlertDialog>
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-6xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="report-dialog-content w-[calc(100vw-2rem)] max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogHeader className="report-no-print">
             <DialogTitle>User Directory Report</DialogTitle>
             <DialogDescription>

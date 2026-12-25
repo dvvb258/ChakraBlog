@@ -45,10 +45,10 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
         worksheet.Row(rowIdx).Height = 26;
         rowIdx++;
 
-        // 2. Subtitle + Generated Timestamp
+        // 2. Subtitle + Report Key + Generated Timestamp
         var subtitleText = string.IsNullOrWhiteSpace(definition.Subtitle)
             ? $"Report: {definition.Key}   |   Generated: {document.GeneratedAtUtc.UtcDateTime:yyyy-MM-dd HH:mm:ss} UTC"
-            : $"{definition.Subtitle}   |   Generated: {document.GeneratedAtUtc.UtcDateTime:yyyy-MM-dd HH:mm:ss} UTC";
+            : $"{definition.Subtitle}   |   Report: {definition.Key}   |   Generated: {document.GeneratedAtUtc.UtcDateTime:yyyy-MM-dd HH:mm:ss} UTC";
         var subtitleRange = worksheet.Range(rowIdx, 1, rowIdx, colCount);
         subtitleRange.Merge();
         subtitleRange.Value = NeutralizeFormula(subtitleText);
@@ -87,6 +87,23 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
             summaryRange.Style.Border.OutsideBorderColor = XLColor.FromHtml(BorderHex);
             summaryRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
             worksheet.Row(rowIdx).Height = 20;
+            rowIdx++;
+        }
+
+        // 4b. Truncation Notice
+        if (document.IsTruncated && document.ExportLimit.HasValue)
+        {
+            var noticeRange = worksheet.Range(rowIdx, 1, rowIdx, colCount);
+            noticeRange.Merge();
+            noticeRange.Value = NeutralizeFormula(
+                $"Output capped at {document.ExportLimit.Value} of {document.TotalRows} matching rows. Narrow your filters to export the complete dataset.");
+            noticeRange.Style.Font.FontSize = 8.5;
+            noticeRange.Style.Font.FontColor = XLColor.FromHtml("#92400E");
+            noticeRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFBEB");
+            noticeRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            noticeRange.Style.Border.OutsideBorderColor = XLColor.FromHtml("#FCD34D");
+            noticeRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            worksheet.Row(rowIdx).Height = 19;
             rowIdx++;
         }
 
@@ -138,7 +155,7 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
                 {
                     var column = columns[colIdx];
                     dataRow.TryGetValue(column.Key, out var rawValue);
-                    var display = string.IsNullOrEmpty(rawValue) ? "—" : rawValue;
+                    var display = FormatCellValue(rawValue, column.DataType);
 
                     var cell = worksheet.Cell(rowIdx, colIdx + 1);
                     if (column.DataType == ReportColumnType.Number
@@ -152,8 +169,18 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
                     }
 
                     cell.Style.Font.FontSize = 9.5;
-                    cell.Style.Font.Bold = column.DataType == ReportColumnType.Badge;
-                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml(fillHex);
+                    if (column.DataType == ReportColumnType.Badge && display != "—")
+                    {
+                        var (badgeBg, badgeFg) = ResolveBadgeColors(display, definition.BadgeTones);
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.FontColor = XLColor.FromHtml(badgeFg);
+                        cell.Style.Fill.BackgroundColor = XLColor.FromHtml(badgeBg);
+                    }
+                    else
+                    {
+                        cell.Style.Fill.BackgroundColor = XLColor.FromHtml(fillHex);
+                    }
+
                     cell.Style.Alignment.Horizontal = MapHorizontalAlignment(column.Align);
                     cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                     cell.Style.Alignment.WrapText = true;
@@ -190,6 +217,7 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
                 cell.Style.Fill.BackgroundColor = XLColor.FromHtml(SummaryFillHex);
                 cell.Style.Alignment.Horizontal = MapHorizontalAlignment(column.Align);
                 cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                cell.Style.Alignment.WrapText = true;
                 cell.Style.Border.TopBorder = XLBorderStyleValues.Thin;
                 cell.Style.Border.TopBorderColor = XLColor.FromHtml("#94A3B8");
                 cell.Style.Border.BottomBorder = XLBorderStyleValues.Double;
@@ -249,9 +277,14 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
             var col = columns[colIdx];
             var proportional = (Math.Max(1, col.WidthWeight) / (double)totalWeight) * totalPageChars;
             var maxContentLen = document.Rows
-                .Select(r => r.TryGetValue(col.Key, out var val) && val is not null ? val.Length : 0)
+                .Select(r => r.TryGetValue(col.Key, out var val) ? FormatCellValue(val, col.DataType).Length : 0)
                 .DefaultIfEmpty(0)
                 .Max();
+
+            if (document.ColumnTotals.TryGetValue(col.Key, out var totalVal) && !string.IsNullOrEmpty(totalVal))
+            {
+                maxContentLen = Math.Max(maxContentLen, totalVal.Length);
+            }
 
             var targetWidth = Math.Clamp(Math.Max(proportional, Math.Max(col.Title.Length + 4, maxContentLen + 4)), 12d, 48d);
             worksheet.Column(colIdx + 1).Width = targetWidth;
@@ -288,6 +321,60 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
         _ => XLAlignmentHorizontalValues.Left,
     };
 
+    private static string FormatCellValue(string? rawValue, ReportColumnType dataType)
+    {
+        if (string.IsNullOrEmpty(rawValue))
+        {
+            return "—";
+        }
+
+        if (dataType == ReportColumnType.DateTime
+            && DateTimeOffset.TryParse(rawValue, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
+        {
+            return dt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        return rawValue;
+    }
+
+    private static (string Background, string Foreground) ResolveBadgeColors(
+        string value,
+        IReadOnlyDictionary<string, string>? badgeTones)
+    {
+        var tone = LookupBadgeTone(value, badgeTones);
+        return tone switch
+        {
+            "primary" => ("#E4EFF2", "#0C3D4A"),
+            "success" => ("#E7F5E4", "#1F6118"),
+            "warning" => ("#FFFAEB", "#B54708"),
+            "danger" => ("#FEF3F2", "#B42318"),
+            _ => ("#EEF0F4", "#334155"),
+        };
+    }
+
+    private static string LookupBadgeTone(string value, IReadOnlyDictionary<string, string>? badgeTones)
+    {
+        if (badgeTones is null || badgeTones.Count == 0)
+        {
+            return "neutral";
+        }
+
+        if (badgeTones.TryGetValue(value, out var direct))
+        {
+            return direct.Trim().ToLowerInvariant();
+        }
+
+        foreach (var (key, tone) in badgeTones)
+        {
+            if (string.Equals(key, value.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return tone.Trim().ToLowerInvariant();
+            }
+        }
+
+        return "neutral";
+    }
+
     private static string SanitizeSheetName(string title)
     {
         var invalid = new HashSet<char>([':', '\\', '/', '?', '*', '[', ']']);
@@ -297,6 +384,6 @@ public sealed class ClosedXmlReportRenderer : IReportExcelRenderer
             return "Report";
         }
 
-        return cleaned.Length <= 31 ? cleaned : cleaned[..31];
+        return cleaned.Length <= 31 ? cleaned : cleaned[..31].Trim();
     }
 }

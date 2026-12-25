@@ -12,8 +12,9 @@ export default function GenericReportViewerPage() {
 
   const filters = React.useMemo<ReportFilters>(() => {
     const result: ReportFilters = {};
+    const reserved = new Set(['key', 'pageIndex', 'pageSize', 'all']);
     searchParams.forEach((value, key) => {
-      if (key !== 'key') {
+      if (!reserved.has(key)) {
         result[key] = value;
       }
     });

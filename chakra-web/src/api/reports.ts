@@ -13,8 +13,8 @@ export const reportsApi = {
   ) => http.get<ReportDocument>(`/api/reports/${encodeURIComponent(reportKey)}/preview`, params),
 
   fetchPdfBlob: (reportKey: string, filters: ReportFilters) =>
-    http.getBlob(`/api/reports/${encodeURIComponent(reportKey)}/pdf`, filters),
+    http.getFile(`/api/reports/${encodeURIComponent(reportKey)}/pdf`, filters),
 
   fetchExcelBlob: (reportKey: string, filters: ReportFilters) =>
-    http.getBlob(`/api/reports/${encodeURIComponent(reportKey)}/excel`, filters),
+    http.getFile(`/api/reports/${encodeURIComponent(reportKey)}/excel`, filters),
 };

@@ -23,17 +23,25 @@ public sealed class UsersReportProvider(
         Orientation: ReportOrientation.Landscape,
         Columns:
         [
-            new("username", "Username", WidthWeight: 16, Align: ReportAlign.Left),
-            new("nickname", "Nickname", WidthWeight: 18, Align: ReportAlign.Left),
-            new("email", "Email", WidthWeight: 24, Align: ReportAlign.Left),
-            new("roles", "Assigned Roles", WidthWeight: 20, Align: ReportAlign.Left),
+            new("id", "ID", WidthWeight: 7, Align: ReportAlign.Right, DataType: ReportColumnType.Number),
+            new("username", "Username", WidthWeight: 14, Align: ReportAlign.Left),
+            new("nickname", "Nickname", WidthWeight: 15, Align: ReportAlign.Left),
+            new("email", "Email", WidthWeight: 21, Align: ReportAlign.Left),
+            new("roles", "Assigned Roles", WidthWeight: 17, Align: ReportAlign.Left),
             new("tier", "Tier", WidthWeight: 12, Align: ReportAlign.Center, DataType: ReportColumnType.Badge),
-            new("status", "Status", WidthWeight: 10, Align: ReportAlign.Center, DataType: ReportColumnType.Badge),
-            new("createdAt", "Created At (UTC)", WidthWeight: 18, Align: ReportAlign.Left, DataType: ReportColumnType.DateTime),
+            new("status", "Status", WidthWeight: 16, Align: ReportAlign.Center, DataType: ReportColumnType.Badge),
+            new("createdAt", "Created At (UTC)", WidthWeight: 16, Align: ReportAlign.Left, DataType: ReportColumnType.DateTime),
         ],
         FooterNote: "Generated from ChakraCore System Module. Soft-deleted accounts are excluded.",
         PreparedByLabel: "Prepared By",
-        ApprovedByLabel: "Reviewed By");
+        ApprovedByLabel: "Reviewed By",
+        BadgeTones: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Super Admin"] = "primary",
+            ["Standard"] = "neutral",
+            ["Active"] = "success",
+            ["Disabled"] = "danger",
+        });
 
     /// <inheritdoc />
     public string ReportKey => Definition.Key;
@@ -134,13 +142,14 @@ public sealed class UsersReportProvider(
 
                 return (IReadOnlyDictionary<string, string?>)new Dictionary<string, string?>
                 {
+                    ["id"] = user.Id.ToString(),
                     ["username"] = $"@{user.Username}",
                     ["nickname"] = user.Nickname,
                     ["email"] = string.IsNullOrWhiteSpace(user.Email) ? "—" : user.Email,
                     ["roles"] = roles,
                     ["tier"] = user.IsSuperAdmin ? "Super Admin" : "Standard",
                     ["status"] = user.IsActive ? "Active" : "Disabled",
-                    ["createdAt"] = user.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm"),
+                    ["createdAt"] = user.CreatedAt.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"),
                 };
             })
             .ToList();
@@ -178,6 +187,8 @@ public sealed class UsersReportProvider(
             TotalRows = stats.TotalCount,
             PageIndex = request.ForExport ? 1 : pageIndex,
             PageSize = pageSize,
+            IsTruncated = request.ForExport && stats.TotalCount > MaxExportRows,
+            ExportLimit = request.ForExport ? MaxExportRows : null,
             GeneratedAtUtc = timeProvider.GetUtcNow(),
         };
     }

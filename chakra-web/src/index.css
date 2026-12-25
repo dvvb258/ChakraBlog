@@ -161,8 +161,25 @@
 }
 
 @media print {
+  html,
   body {
+    height: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
+  }
+
+  /* When printing a report inside a Radix dialog portal, hide the background app shell completely. */
+  body:has(.report-dialog-content) #root {
+    display: none !important;
+  }
+
+  /* Relax AppShell viewport locking so multi-page standalone reports paginate naturally. */
+  #root > div,
+  main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
   }
 
   .report-no-print,
@@ -171,12 +188,32 @@
     display: none !important;
   }
 
-  .report-sheet {
+  .report-dialog-content {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
     max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .report-sheet {
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .report-sheet thead {

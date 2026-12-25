@@ -31,7 +31,26 @@ export interface RequestOptions {
   skipAuth?: boolean;
   idempotencyKey?: string;
   signal?: AbortSignal;
-  responseType?: 'json' | 'blob';
+  responseType?: 'json' | 'blob' | 'file';
+}
+
+export interface FileDownloadResponse {
+  blob: Blob;
+  filename: string | null;
+}
+
+function parseContentDispositionFilename(header: string | null): string | null {
+  if (!header) return null;
+  const utf8Match = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+  const plainMatch = header.match(/filename\s*=\s*"?([^";]+)"?/i);
+  return plainMatch?.[1]?.trim() ?? null;
 }
 
 /**
@@ -98,7 +117,7 @@ async function executeRawRequest<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const headers = new Headers();
-  headers.set('Accept', options.responseType === 'blob' ? '*/*' : 'application/json');
+  headers.set('Accept', options.responseType === 'blob' || options.responseType === 'file' ? '*/*' : 'application/json');
 
   if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json');
@@ -158,6 +177,13 @@ async function executeRawRequest<T>(
     );
   }
 
+  if (options.responseType === 'file') {
+    return {
+      blob: await response.blob(),
+      filename: parseContentDispositionFilename(response.headers.get('Content-Disposition')),
+    } as T;
+  }
+
   if (options.responseType === 'blob') {
     return (await response.blob()) as T;
   }
@@ -194,6 +220,8 @@ export const http = {
     request<T>('GET', path, { ...opts, params }),
   getBlob: (path: string, params?: RequestOptions['params'], opts?: Omit<RequestOptions, 'params' | 'body' | 'responseType'>) =>
     request<Blob>('GET', path, { ...opts, params, responseType: 'blob' }),
+  getFile: (path: string, params?: RequestOptions['params'], opts?: Omit<RequestOptions, 'params' | 'body' | 'responseType'>) =>
+    request<FileDownloadResponse>('GET', path, { ...opts, params, responseType: 'file' }),
   post: <T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'body'>) =>
     request<T>('POST', path, { ...opts, body }),
   put: <T>(path: string, body?: unknown, opts?: Omit<RequestOptions, 'body'>) =>
