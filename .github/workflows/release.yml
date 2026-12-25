@@ -136,7 +136,6 @@ jobs:
           file: chakra-blog-web/Dockerfile
           build-args: |
             INTERNAL_API_BASE_URL=http://api:8080/api
-            NEXT_PUBLIC_SITE_URL=${{ vars.BLOG_SITE_URL || 'http://localhost:3000' }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
           labels: ${{ steps.tags.outputs.labels }}

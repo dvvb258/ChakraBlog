@@ -1,11 +1,32 @@
 import type { Metadata } from 'next'
 import { siteConfig, type SiteConfig } from '@/config/site'
 
+function resolveRuntimeSiteUrl(): string {
+  const raw = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url)
+    .trim()
+    .replace(/\/+$/, '')
+
+  try {
+    const parsed = new URL(raw)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return raw
+    }
+  } catch {
+    // Fallback to static default on malformed URL.
+  }
+
+  return siteConfig.url
+}
+
 /**
- * Returns the static Naruto-themed site configuration for v1.
+ * Returns the static Naruto-themed site configuration with runtime SITE_URL override
+ * so a single prebuilt Docker image works cleanly across any deployment domain.
  */
 export async function getSiteConfig(): Promise<SiteConfig> {
-  return siteConfig
+  return {
+    ...siteConfig,
+    url: resolveRuntimeSiteUrl(),
+  }
 }
 
 /**

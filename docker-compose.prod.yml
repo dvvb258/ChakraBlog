@@ -82,7 +82,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       INTERNAL_API_BASE_URL: ${INTERNAL_API_BASE_URL:-http://api:8080/api}
-      NEXT_PUBLIC_SITE_URL: ${BLOG_SITE_URL:-http://localhost:3000}
+      SITE_URL: ${BLOG_SITE_URL:-http://localhost:3000}
       NEXT_PUBLIC_IMAGE_DOMAINS: ${PUBLIC_IMAGE_DOMAINS:-}
     ports:
       - "${BLOG_PORT:-3000}:3000"

@@ -21,11 +21,9 @@ ENV NODE_ENV=production
 
 # Build-time defaults:
 # - INTERNAL_API_BASE_URL is compiled into Next.js rewrites (matches `api` service in Compose)
-# - NEXT_PUBLIC_SITE_URL is used for canonical URLs, RSS, and sitemap fallbacks
+# - SITE_URL is read at runtime by getSiteConfig() so one image works across any domain
 ARG INTERNAL_API_BASE_URL=http://api:8080/api
 ENV INTERNAL_API_BASE_URL=$INTERNAL_API_BASE_URL
-ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_IMAGE_DOMAINS=""
 ENV NEXT_PUBLIC_IMAGE_DOMAINS=$NEXT_PUBLIC_IMAGE_DOMAINS
 
