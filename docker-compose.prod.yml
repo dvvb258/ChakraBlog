@@ -51,9 +51,17 @@ services:
       JwtSettings__Secret: ${JWT_SECRET:?JWT_SECRET (>= 32 chars) is required}
       Identity__SeedAdmin__Enabled: "false"
       Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__1: ${BLOG_SITE_URL:-http://localhost:3000}
+      AISettings__AutoGenerateEnabled: ${AI_AUTOGEN_ENABLED:-false}
+      AISettings__MaxArticlesPerDay: ${AI_MAX_PER_DAY:-2}
+      AISettings__IntervalMinutes: ${AI_INTERVAL_MINUTES:-60}
+      AISettings__Endpoint: ${AI_ENDPOINT:-}
+      AISettings__ModelName: ${AI_MODEL_NAME:-}
+      AISettings__Key: ${AI_KEY:-}
     volumes:
       - api_uploads:/app/uploads
 
+  # Admin console (React + Vite + Nginx)
   web:
     image: ${WEB_IMAGE:-ghcr.io/dvvb258/chakrablog-web:latest}
     restart: unless-stopped
@@ -62,6 +70,22 @@ services:
         condition: service_healthy
     ports:
       - "${WEB_PORT:-8080}:80"
+
+  # Public blog frontend (Next.js 15 standalone, Naruto theme)
+  blog:
+    image: ${BLOG_WEB_IMAGE:-ghcr.io/dvvb258/chakrablog-site:latest}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      INTERNAL_API_BASE_URL: ${INTERNAL_API_BASE_URL:-http://api:8080/api}
+      NEXT_PUBLIC_SITE_URL: ${BLOG_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_IMAGE_DOMAINS: ${PUBLIC_IMAGE_DOMAINS:-}
+    ports:
+      - "${BLOG_PORT:-3000}:3000"
 
 volumes:
   pgdata:

@@ -61,3 +61,30 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  blog-frontend:
+    name: Blog Site (Next.js 15)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chakra-blog-web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: chakra-blog-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        env:
+          INTERNAL_API_BASE_URL: http://api:8080/api
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        run: npm run build
