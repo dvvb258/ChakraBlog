@@ -2,14 +2,13 @@ import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
-import { ArrowUpRight, BookOpen, Eye, Calendar, Clock } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import HeroSection from '@/components/home/HeroSection'
-import { getArticles, getCategories, isExternalUrl } from '@/lib/api'
+import { getArticles, getCategories, getSeriesList, isExternalUrl } from '@/lib/api'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/site-config'
 import { formatReadingTime } from '@/lib/reading'
 import { serializeJsonLd } from '@/lib/structuredData'
 
-// 强制运行时动态渲染，避免构建期因内网不可达打包出空白死页面
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,10 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [config, articlesRes, categories] = await Promise.all([
+  const [config, articlesRes, categories, seriesRes] = await Promise.all([
     getSiteConfig(),
-    getArticles({ pageSize: 6 }),
+    getArticles({ pageSize: 8 }),
     getCategories(),
+    getSeriesList({ pageSize: 1 }),
   ])
 
   const latestArticles = articlesRes.items || []
@@ -49,67 +49,48 @@ export default async function HomePage() {
     },
   }
 
-  const homeConfig = config.home
-
   return (
-    <div className="ba-home">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }}
       />
-      {/* 1. 首屏展示区 */}
-      <HeroSection />
 
-      {/* 2. 最新文章展示区 */}
-      <section id="latest-posts" className="ba-journal ba-container mt-14 mb-20">
-        <header className="ba-section-heading">
-          <h2>{homeConfig.latestArticlesTitle}</h2>
-          <Link href="/articles" className="ba-inline-link">
-            {homeConfig.allArticlesText} ({articlesRes.total || latestArticles.length}) <ArrowUpRight size={18} />
-          </Link>
-        </header>
+      <HeroSection totalArticles={articlesRes.total} totalSeries={seriesRes.total} />
 
-        {/* 分类快捷筛选栏 */}
-        <nav className="ba-collection-tabs" aria-label="按分类阅读">
-          <Link href="/articles" className="ba-collection-tab active">
-            <BookOpen size={16} />
-            {homeConfig.allArticlesText}
-            <span>{articlesRes.total}</span>
-          </Link>
-          {categories.filter((c) => c.key !== 'all').map((cat) => (
+      <section id="latest-posts" className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-theme-border/60">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            {config.home.latestArticlesTitle}
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <Link
-              key={cat.key}
-              href={`/articles?category=${cat.key}`}
-              className="ba-collection-tab"
+              href="/articles"
+              className="px-2.5 py-1 rounded-md bg-theme-primary text-white font-medium"
             >
-              {cat.label}
-              <span>{cat.count}</span>
+              全部 {articlesRes.total}
             </Link>
-          ))}
-        </nav>
+            {categories.filter((c) => c.key !== 'all').map((cat) => (
+              <Link
+                key={cat.key}
+                href={`/articles?category=${cat.key}`}
+                className="px-2.5 py-1 rounded-md border border-theme-border/70 bg-theme-surface hover:border-theme-primary text-slate-600 dark:text-slate-300 hover:text-theme-primary transition-colors"
+              >
+                {cat.label} <span className="font-mono text-slate-400 ml-0.5">{cat.count}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
 
-        {/* 文章卡片网格 */}
         {latestArticles.length > 0 ? (
-          <div className="ba-post-grid">
-            {latestArticles.map((post) => {
-              const readingTimeText = formatReadingTime(post.readingTime)
-              return (
-                <article key={post.id} className="ba-post-card">
-                  {/* 顶部分类与阅读时间 */}
-                  <div className="ba-post-topline">
-                    <span className="flex items-center gap-1 font-semibold text-theme-primary">
-                      <span>{post.categoryName}</span>
-                    </span>
-                    <span className="flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded-md border font-bold bg-theme-surface-hover text-theme-primary border-theme-border/70">
-                      <Clock size={12} className="text-theme-primary" />
-                      <span>{readingTimeText}</span>
-                    </span>
-                  </div>
-
-                  {/* 封面图 */}
+          <div className="divide-y divide-theme-border/40">
+            {latestArticles.map((post) => (
+              <article key={post.id} className="group py-6 flex flex-col sm:flex-row gap-5 items-start">
+                {post.hasCover && (
                   <Link
                     href={`/articles/${post.id}`}
-                    className="ba-post-image mt-2"
+                    className="relative w-full sm:w-44 h-36 sm:h-28 shrink-0 rounded-lg overflow-hidden border border-theme-border/60 bg-theme-surface-hover"
                     tabIndex={-1}
                     aria-hidden="true"
                   >
@@ -119,60 +100,59 @@ export default async function HomePage() {
                       fill
                       unoptimized={isExternalUrl(post.coverImage)}
                       className="object-cover"
-                      sizes="(max-width: 768px) 100vw, 400px"
+                      sizes="176px"
                     />
                   </Link>
+                )}
 
-                  {/* 正文摘录 */}
-                  <div className="ba-post-copy">
-                    <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 font-mono mb-2">
-                      <Calendar size={13} className="text-theme-primary/80" />
-                      <span>{post.createdAt}</span>
-                      <span>•</span>
-                      <span>by {post.author}</span>
-                    </div>
-
-                    <h3>
-                      <Link href={`/articles/${post.id}`}>
-                        {post.title}
-                      </Link>
-                    </h3>
-
-                    <p>{post.summary}</p>
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+                    <span className="text-theme-primary font-semibold">{post.categoryName}</span>
+                    <span>{post.createdAt}</span>
+                    <span>{formatReadingTime(post.readingTime)}</span>
+                    <span>{post.views} 阅读</span>
                   </div>
 
-                  {/* 底部信息与快速开启 */}
-                  <footer className="ba-post-bottom">
-                    <div>
-                      {post.tags.slice(0, 2).map((tag, idx) => (
-                        <span key={idx} className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-theme-primary transition-colors leading-snug">
+                    <Link href={`/articles/${post.id}`}>{post.title}</Link>
+                  </h3>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    {post.summary}
+                  </p>
+
+                  {post.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      {post.tags.slice(0, 3).map((tag) => (
+                        <Link
+                          key={tag}
+                          href={`/articles?tag=${encodeURIComponent(tag)}`}
+                          className="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-theme-primary transition-colors"
+                        >
                           #{tag}
-                        </span>
+                        </Link>
                       ))}
                     </div>
-
-                    <span>
-                      <Eye size={14} />
-                      {post.views}
-                    </span>
-
-                    <Link
-                      href={`/articles/${post.id}`}
-                      aria-label={`阅读：${post.title}`}
-                      className="ba-post-open"
-                    >
-                      <ArrowUpRight size={18} />
-                    </Link>
-                  </footer>
-                </article>
-              )
-            })}
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
         ) : (
-          <div className="text-center py-16 bg-theme-surface/90 rounded-3xl border border-theme-border/60 p-8 shadow-paper text-slate-400 dark:text-slate-500 text-xs font-mono">
-            {homeConfig.emptyArticlesText}
+          <div className="py-16 text-center text-sm text-slate-400">
+            {config.home.emptyArticlesText}
           </div>
         )}
+
+        <div className="pt-6 border-t border-theme-border/60">
+          <Link
+            href="/articles"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-theme-primary hover:underline"
+          >
+            <span>查看全部 {articlesRes.total} 篇文章</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </section>
     </div>
   )

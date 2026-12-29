@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import StartupLoader from '@/components/loading/StartupLoader'
 import RouteLoadingIndicator from '@/components/loading/RouteLoadingIndicator'
 import SiteTracker from '@/components/analytics/SiteTracker'
 import BackToTop from '@/components/ui/BackToTop'
@@ -72,11 +71,7 @@ export default async function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <body className="flex flex-col min-h-screen selection:bg-theme-primary selection:text-white transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          {/* 初始会话启动加载动效 */}
-          <StartupLoader />
-          {/* 页面路由切换加载进度条指示器 */}
           <RouteLoadingIndicator />
-          {/* 会话级系统访问量轻量上报 */}
           <SiteTracker />
 
           <Navbar />
@@ -84,7 +79,6 @@ export default async function RootLayout({
             {children}
           </main>
           <Footer />
-          {/* 全局返回顶部悬浮组件 */}
           <BackToTop />
         </ThemeProvider>
       </body>

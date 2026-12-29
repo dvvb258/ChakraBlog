@@ -120,7 +120,7 @@ export default function ThemeToggle() {
         type="button"
         aria-label={toggleTitle}
         title={toggleTitle}
-        className="relative p-2 rounded-xl border border-theme-border/70 bg-theme-surface-hover hover:border-theme-primary text-theme-primary hover:shadow-[0_0_15px_rgba(var(--theme-shadow-rgb),0.4)] transition-all active:scale-90 shadow-2xs cursor-pointer flex items-center justify-center group"
+        className="relative p-2 rounded-lg border border-theme-border bg-theme-bg hover:border-theme-primary text-theme-primary transition-colors active:scale-95 cursor-pointer flex items-center justify-center group"
       >
         <div
           className={`relative flex items-center justify-center transition-transform duration-500 ${
@@ -129,9 +129,9 @@ export default function ThemeToggle() {
         >
           {isAnime ? (
             isDark ? (
-              <UchihaIcon className="w-5 h-5 drop-shadow-[0_0_6px_rgba(168,85,247,0.7)]" />
+              <UchihaIcon className="w-5 h-5" />
             ) : (
-              <UzumakiIcon className="w-5 h-5 drop-shadow-[0_0_6px_rgba(245,158,11,0.6)]" />
+              <UzumakiIcon className="w-5 h-5" />
             )
           ) : isDark ? (
             <Sun className="w-5 h-5 text-amber-400" />

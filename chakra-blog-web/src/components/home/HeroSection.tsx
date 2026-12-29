@@ -2,100 +2,83 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Github, BookOpen, Compass, ChevronDown } from 'lucide-react'
-import SnakeGameWidget from './SnakeGameWidget'
-import InteractiveTerminalWidget from './InteractiveTerminalWidget'
+import { ArrowRight } from 'lucide-react'
 import NarutoCharacter from './NarutoCharacter'
 import { siteConfig } from '@/config/site'
 import { resolveSafeExternalUrl } from '@/lib/url-safety'
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  totalArticles?: number
+  totalSeries?: number
+}
+
+export default function HeroSection({ totalArticles, totalSeries }: HeroSectionProps) {
   const safeGithubUrl = resolveSafeExternalUrl(siteConfig.socials?.github)
+
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-56px)] flex flex-col justify-between pt-4 pb-4 transition-colors">
-      {/* 1. 晨曦日光与深邃雷夜自然底色 */}
-      <div
-        className="absolute inset-0 -z-10 pointer-events-none bg-theme-bg transition-colors duration-500"
-      />
+    <section className="border-b border-theme-border/50 bg-theme-bg">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-7 space-y-5">
+            <p className="font-mono text-xs text-theme-primary font-semibold tracking-wide">
+              {siteConfig.quote}
+            </p>
 
-      {/* 2. 点阵背景装饰 */}
-      <div
-        className="absolute inset-0 -z-10 pointer-events-none opacity-35 dark:opacity-25"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgb(var(--theme-primary)) 0.75px, transparent 0.75px), radial-gradient(rgb(var(--theme-secondary)) 0.75px, transparent 0.75px)',
-          backgroundSize: '28px 28px',
-          backgroundPosition: '0 0, 14px 14px',
-        }}
-      />
+            <div className="space-y-2.5">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                {siteConfig.name}
+              </h1>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg">
+                {siteConfig.authorIntro}
+              </p>
+            </div>
 
+            {(typeof totalArticles === 'number' || typeof totalSeries === 'number') && (
+              <div className="flex items-center gap-4 text-xs font-mono text-slate-500 dark:text-slate-400">
+                {typeof totalArticles === 'number' && (
+                  <span>
+                    <strong className="text-slate-800 dark:text-slate-100">{totalArticles}</strong> 篇文章
+                  </span>
+                )}
+                {typeof totalSeries === 'number' && (
+                  <span>
+                    <strong className="text-slate-800 dark:text-slate-100">{totalSeries}</strong> 个专栏
+                  </span>
+                )}
+              </div>
+            )}
 
-      {/* 3. 核心内容双栏区 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto py-2">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* 左侧：看板小组件与快捷入口 */}
-          <div className="lg:col-span-6 flex flex-col gap-4 z-20">
-            {/* 动效组件 1: 贪吃蛇小游戏 */}
-            <SnakeGameWidget />
-
-            {/* 动效组件 2: 极客交互式微型终端 */}
-            <InteractiveTerminalWidget />
-
-            {/* 操作按钮区 */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#latest-posts"
-                className="px-5 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-[0_4px_14px_rgba(var(--theme-shadow-rgb),0.3)] transition-all active:scale-95 border border-white/20 flex items-center gap-1.5 cursor-pointer"
+              <Link
+                href="/articles"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-theme-primary hover:bg-theme-primary-hover text-white text-sm font-medium transition-colors"
               >
-                <BookOpen className="w-4 h-4" />
                 <span>{siteConfig.hero.readButtonText}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-
+                <ArrowRight className="w-4 h-4" />
+              </Link>
               <Link
                 href="/series"
-                className="px-5 py-2.5 bg-theme-surface/85 hover:bg-theme-surface text-slate-700 dark:text-slate-200 hover:text-theme-primary text-xs font-bold rounded-xl border border-theme-border/60 hover:border-theme-primary shadow-paper hover:shadow-paper-hover transition-all flex items-center gap-1.5"
+                className="inline-flex items-center px-4 py-2 rounded-lg border border-theme-border/80 bg-theme-surface hover:border-theme-primary text-slate-700 dark:text-slate-200 hover:text-theme-primary text-sm font-medium transition-colors"
               >
-                <Compass className="w-4 h-4 text-theme-primary" />
-                <span>{siteConfig.hero.seriesButtonText}</span>
+                {siteConfig.hero.seriesButtonText}
               </Link>
-
-              {/* GitHub 外部入口 */}
-              {safeGithubUrl ? (
-                <div className="flex items-center gap-1.5 ml-auto">
-                  <a
-                    href={safeGithubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-xl bg-theme-surface/80 hover:bg-theme-surface text-slate-600 dark:text-slate-300 hover:text-theme-primary border border-theme-border/60 hover:border-theme-primary shadow-2xs transition-colors"
-                    title="GitHub"
-                  >
-                    <Github className="w-4 h-4" />
-                  </a>
-                </div>
-              ) : null}
+              {safeGithubUrl && (
+                <a
+                  href={safeGithubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-2 text-sm text-slate-500 dark:text-slate-400 hover:text-theme-primary font-mono transition-colors"
+                >
+                  GitHub
+                </a>
+              )}
             </div>
           </div>
 
-          {/* 右侧：火影动漫形象展示区 */}
-          <div className="lg:col-span-6 z-20">
+          <div className="md:col-span-5 max-w-[340px] mx-auto w-full">
             <NarutoCharacter />
           </div>
         </div>
-      </div>
-
-      {/* 4. 底部滚动提示 */}
-      <div className="w-full flex flex-col items-center justify-center pb-2 pt-2 z-20">
-        <a
-          href="#latest-posts"
-          className="group inline-flex flex-col items-center gap-1 text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500 hover:text-theme-primary transition-colors cursor-pointer select-none"
-        >
-          <span className="tracking-widest uppercase flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-theme-primary animate-ping" />
-            <span>{siteConfig.hero.scrollTipText}</span>
-          </span>
-          <ChevronDown className="w-4 h-4 text-theme-primary animate-bounce transition-transform group-hover:translate-y-0.5" />
-        </a>
       </div>
     </section>
   )

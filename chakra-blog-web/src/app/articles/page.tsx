@@ -5,7 +5,6 @@ import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/sit
 import { parsePositiveInt } from '@/lib/url-safety'
 import ArticleListClient from '@/components/articles/ArticleListClient'
 import TacticalLoader from '@/components/loading/TacticalLoader'
-import { BookOpen } from 'lucide-react'
 
 const ARTICLES_DESCRIPTION = '浏览关于 .NET、架构设计、云原生与AI Agent的全部技术文章与思考。'
 
@@ -63,7 +62,7 @@ async function ArticlesContentAsync({
   const rawSort = resolvedParams.sortBy?.toLowerCase()
   const currentSortBy: 'latest' | 'views' =
     rawSort === 'views' ? 'views' : 'latest'
-  const pageSize = 9
+  const pageSize = 10
   const isFiltered = currentCategory !== 'all' || Boolean(currentTag) || Boolean(currentKeyword)
 
   // 并行请求：当前筛选条件下的真实文章列表、全部分类统计，以及筛选时的全站文章总数
@@ -103,30 +102,22 @@ async function ArticlesContentAsync({
  */
 export default function ArticlesPage({ searchParams }: ArticlesPageProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* 头部标题区 */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="px-2.5 py-1 bg-theme-surface-hover text-theme-primary text-xs font-mono font-bold rounded-lg border border-theme-border/70">
-            全部归档
-          </span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-3">
-          <BookOpen className="w-7 h-7 text-theme-primary" />
-          <span>技术文章与笔记</span>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="mb-8 space-y-1.5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+          文章
         </h1>
-        <p className="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-          记录技术实践与开发心得。涵盖现代化编程、云原生与系统架构设计。
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          按时间、阅读量、分类或标签浏览全部文章。
         </p>
       </div>
 
-      {/* 交互式文章列表 */}
       <Suspense
         fallback={
           <TacticalLoader
             mode="inline"
-            title="LOADING ARTICLES..."
-            subtitle="正在检索文章索引，请稍候..."
+            title="加载中"
+            subtitle="正在获取文章列表..."
           />
         }
       >

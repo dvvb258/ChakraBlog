@@ -28,7 +28,7 @@ export default function ArticleListClient({
   total = 0,
   allArticlesCount,
   currentPage = 1,
-  pageSize = 9,
+  pageSize = 10,
   currentCategory = 'all',
   currentTag = '',
   currentKeyword = '',
@@ -137,7 +137,7 @@ export default function ArticleListClient({
   return (
     <div>
       {/* 搜索与分类导航栏 */}
-      <div className="bg-theme-surface/90 backdrop-blur-sm rounded-2xl border border-theme-border/60 p-5 shadow-paper mb-8 flex flex-col gap-4">
+      <div className="bg-theme-surface rounded-xl border border-theme-border/60 p-4 mb-6 flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           {/* 分类标签组 */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -218,8 +218,8 @@ export default function ArticleListClient({
         {/* 检索结果统计 */}
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <span className="text-slate-400 dark:text-slate-500 flex items-center gap-2">
-            {isPending && <span className="w-2 h-2 rounded-full bg-theme-primary animate-ping" />}
-            <span>文章列表检索</span>
+            {isPending && <span className="text-theme-primary">加载中…</span>}
+            <span>文章列表</span>
             {currentTag && (
               <button
                 type="button"
@@ -241,7 +241,7 @@ export default function ArticleListClient({
       {/* 文章卡片网格 */}
       {sortedArticles.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {sortedArticles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}

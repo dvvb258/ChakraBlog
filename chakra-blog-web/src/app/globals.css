@@ -5,31 +5,31 @@
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 
-  /* 主题色彩变量 (浅色模式) */
-  --theme-primary: 245 158 11;          /* 暖金橙 (amber-500) */
-  --theme-primary-hover: 217 119 6;     /* amber-600 */
-  --theme-secondary: 234 88 12;         /* 活力橙 (orange-600) */
-  --theme-secondary-hover: 194 65 12;   /* orange-700 */
-  --theme-accent: 16 185 129;           /* 翠绿 (emerald-500) */
-  --theme-surface: 255 255 255;         /* 卡片纯白底色 */
-  --theme-surface-hover: 255 251 235;   /* 卡片悬停底色 (amber-50) */
-  --theme-border: 253 230 138;          /* 柔和边框 (amber-200) */
-  --theme-border-hover: 245 158 11;     /* 激活边框 (amber-500) */
-  --theme-text: 28 25 23;               /* 墨褐正文 (stone-900) */
-  --theme-muted: 120 113 108;           /* 柔和副文 (stone-500) */
-  --theme-bg: 255 253 250;              /* 浅色底色 (#fffdfa) */
-  --theme-shadow-rgb: 245, 158, 11;
+  /* Light mode: burnt orange primary with warm neutral stone surfaces */
+  --theme-primary: 194 65 12;           /* orange-700 (#c2410c) */
+  --theme-primary-hover: 154 52 18;     /* orange-800 (#9a3412) */
+  --theme-secondary: 234 88 12;         /* orange-600 (#ea580c) */
+  --theme-secondary-hover: 194 65 12;   /* orange-700 (#c2410c) */
+  --theme-accent: 21 128 61;            /* green-700 (#15803d) */
+  --theme-surface: 255 255 255;         /* pure white card */
+  --theme-surface-hover: 245 244 240;   /* soft warm stone hover */
+  --theme-border: 231 229 228;          /* stone-200 (#e7e5e4) */
+  --theme-border-hover: 194 65 12;      /* active burnt orange */
+  --theme-text: 28 25 23;               /* stone-900 (#1c1917) */
+  --theme-muted: 120 113 108;           /* stone-500 (#78716c) */
+  --theme-bg: 250 249 246;              /* warm paper off-white (#faf9f6) */
+  --theme-shadow-rgb: 28, 25, 23;
 
-  /* CSS 实体颜色映射变量 */
-  --theme-color-primary: #f59e0b;
-  --theme-color-primary-hover: #d97706;
+  /* Solid CSS color tokens */
+  --theme-color-primary: #c2410c;
+  --theme-color-primary-hover: #9a3412;
   --theme-color-secondary: #ea580c;
   --theme-color-secondary-hover: #c2410c;
-  --theme-color-accent: #10b981;
+  --theme-color-accent: #15803d;
   --theme-color-surface: #ffffff;
-  --theme-color-surface-hover: #fffbeb;
-  --theme-color-border: #fde68a;
-  --theme-color-border-hover: #f59e0b;
+  --theme-color-surface-hover: #f5f4f0;
+  --theme-color-border: #e7e5e4;
+  --theme-color-border-hover: #c2410c;
   --theme-color-text: #1c1917;
   --theme-color-muted: #78716c;
 
@@ -43,55 +43,47 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: #fffdfa;
+  background-color: #faf9f6;
   color: #1c1917;
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  background-image: 
-    radial-gradient(#fde68a 0.8px, transparent 0.8px), 
-    radial-gradient(#fef3c7 0.8px, #fffdfa 0.8px);
-  background-size: 32px 32px;
-  background-position: 0 0, 16px 16px;
   -webkit-font-smoothing: antialiased;
 }
 
 .dark {
-  /* 主题色彩变量 (深色模式) */
-  --theme-primary: 6 182 212;           /* 冰蓝青 (cyan-500) */
-  --theme-primary-hover: 8 145 178;     /* cyan-600 */
-  --theme-secondary: 139 92 246;        /* 冷紫 (violet-500) */
-  --theme-secondary-hover: 124 58 237;  /* violet-600 */
-  --theme-accent: 239 68 68;            /* 点缀红 (red-500) */
-  --theme-surface: 15 21 35;            /* 深蓝黑底色 */
-  --theme-surface-hover: 22 30 51;      /* 悬停深蓝 */
-  --theme-border: 30 41 66;             /* 暗色边框 */
-  --theme-border-hover: 6 182 212;      /* 激活边框 (cyan-500) */
-  --theme-text: 248 250 252;            /* 纯白正文 (slate-50) */
-  --theme-muted: 148 163 184;           /* 浅灰副文 (slate-400) */
-  --theme-bg: 8 12 22;                  /* 暗夜底色 (#080c16) */
-  --theme-shadow-rgb: 6, 182, 212;
+  /* Dark mode: calm slate-zinc neutrals with muted steel blue accent */
+  --theme-primary: 96 165 250;          /* blue-400 (#60a5fa) */
+  --theme-primary-hover: 147 197 253;   /* blue-300 (#93c5fd) */
+  --theme-secondary: 129 140 248;       /* indigo-400 (#818cf8) */
+  --theme-secondary-hover: 165 180 252; /* indigo-300 (#a5b4fc) */
+  --theme-accent: 52 211 153;           /* emerald-400 (#34d399) */
+  --theme-surface: 22 25 32;            /* calm dark surface (#161920) */
+  --theme-surface-hover: 30 34 44;      /* elevated hover (#1e222c) */
+  --theme-border: 38 43 54;             /* subtle slate border (#262b36) */
+  --theme-border-hover: 96 165 250;     /* active steel blue */
+  --theme-text: 241 245 249;            /* slate-100 (#f1f5f9) */
+  --theme-muted: 148 163 184;           /* slate-400 (#94a3b8) */
+  --theme-bg: 15 17 21;                 /* deep zinc-slate (#0f1115) */
+  --theme-shadow-rgb: 0, 0, 0;
 
-  --theme-color-primary: #06b6d4;
-  --theme-color-primary-hover: #0891b2;
-  --theme-color-secondary: #8b5cf6;
-  --theme-color-secondary-hover: #7c3aed;
-  --theme-color-accent: #ef4444;
-  --theme-color-surface: #0f1523;
-  --theme-color-surface-hover: #161e33;
-  --theme-color-border: #1e2942;
-  --theme-color-border-hover: #06b6d4;
-  --theme-color-text: #f8fafc;
+  --theme-color-primary: #60a5fa;
+  --theme-color-primary-hover: #93c5fd;
+  --theme-color-secondary: #818cf8;
+  --theme-color-secondary-hover: #a5b4fc;
+  --theme-color-accent: #34d399;
+  --theme-color-surface: #161920;
+  --theme-color-surface-hover: #1e222c;
+  --theme-color-border: #262b36;
+  --theme-color-border-hover: #60a5fa;
+  --theme-color-text: #f1f5f9;
   --theme-color-muted: #94a3b8;
 }
 
 html.dark body,
 .dark body {
-  background-color: #080c16 !important;
-  color: #f8fafc !important;
-  background-image: 
-    radial-gradient(#1e2942 0.8px, transparent 0.8px), 
-    radial-gradient(#161e33 0.8px, #080c16 0.8px) !important;
+  background-color: #0f1115 !important;
+  color: #f1f5f9 !important;
 }
 
 .dark .ba-post-card {
@@ -150,15 +142,15 @@ html.dark body,
 }
 
 .dark .prose-article blockquote {
-  background: #18102e;
+  background: #1e222c;
   border-left-color: var(--theme-color-primary);
-  color: #e9d5ff;
+  color: #cbd5e1;
 }
 
 .dark .prose-article code:not(pre code) {
-  background: #18102e;
-  color: #c084fc;
-  border-color: #581c87;
+  background: #1e222c;
+  color: #93c5fd;
+  border-color: #334155;
 }
 
 ::selection {

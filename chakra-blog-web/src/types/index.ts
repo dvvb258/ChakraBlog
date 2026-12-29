@@ -9,6 +9,7 @@ export interface Article {
   summary: string
   content: string
   coverImage: string
+  hasCover: boolean
   category: string
   categoryName: string
   tags: string[]
@@ -29,6 +30,9 @@ export interface Series {
   name?: string
   description: string
   coverImage: string
+  hasCover: boolean
+  theme?: string
+  author?: string
   articleCount: number
   updatedAt: string
   articles?: Article[]

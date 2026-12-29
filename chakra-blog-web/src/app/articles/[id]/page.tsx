@@ -10,7 +10,6 @@ import {
   User,
   ArrowLeft,
   ChevronRight,
-  Sparkles,
 } from 'lucide-react'
 import {
   getArticleById,
@@ -22,6 +21,7 @@ import {
   resolveSafeImageUrl,
 } from '@/lib/api'
 import TacticalLoader from '@/components/loading/TacticalLoader'
+import BlogLogo from '@/components/layout/BlogLogo'
 import MarkdownRenderer from '@/components/articles/MarkdownRenderer'
 import TableOfContents from '@/components/articles/TableOfContents'
 import ArticleInteractions from '@/components/articles/ArticleInteractions'
@@ -90,37 +90,35 @@ async function ArticleRecommendationsAsync({ id }: { id: string }) {
 
     return (
       <section className="mt-12">
-        <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="w-5 h-5 text-theme-primary" />
-          <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-            推荐阅读
-          </h3>
-        </div>
+        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">
+          继续阅读
+        </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {otherArticles.map((item) => (
             <Link
               key={item.id}
               href={`/articles/${item.id}`}
-              className="group flex gap-4 p-4 bg-theme-surface/90 rounded-2xl border border-theme-border/60 shadow-paper hover:shadow-paper-hover hover:border-theme-primary transition-all"
+              className="group flex gap-4 p-4 bg-theme-surface rounded-xl border border-theme-border/60 hover:border-theme-primary transition-colors"
             >
-              <div className="relative w-28 h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0">
-                <Image
-                  src={resolveCoverImage(item.coverImage)}
-                  alt={item.title}
-                  fill
-                  unoptimized={isExternalUrl(resolveCoverImage(item.coverImage))}
-                  className="object-cover group-hover:scale-105 transition-transform"
-                  sizes="120px"
-                />
-              </div>
-              <div className="flex-1 flex flex-col justify-between min-w-0">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-theme-primary transition-colors line-clamp-2">
+              {item.hasCover && (
+                <div className="relative w-24 h-16 rounded-lg overflow-hidden bg-theme-surface-hover flex-shrink-0 border border-theme-border/40">
+                  <Image
+                    src={resolveCoverImage(item.coverImage)}
+                    alt={item.title}
+                    fill
+                    unoptimized={isExternalUrl(resolveCoverImage(item.coverImage))}
+                    className="object-cover"
+                    sizes="96px"
+                  />
+                </div>
+              )}
+              <div className="flex-1 flex flex-col justify-between min-w-0 gap-1.5">
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-theme-primary transition-colors line-clamp-2">
                   {item.title}
                 </h4>
-                <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-1">
+                <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                   <span>{item.createdAt}</span>
-                  <span>•</span>
                   <span>{item.readTime}</span>
                 </div>
               </div>
@@ -184,78 +182,84 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
       {/* 核心文章主卡片 */}
-      <article className="w-full bg-theme-surface/95 rounded-3xl border border-theme-border/60 shadow-paper overflow-hidden animate-in fade-in duration-300">
-        {/* 顶部大幅封面图 */}
-        <div className="relative w-full h-64 sm:h-80 md:h-96 bg-slate-100 dark:bg-slate-800">
-          <Image
-            src={resolveCoverImage(article.coverImage)}
-            alt={article.title}
-            fill
-            priority
-            unoptimized={isExternalUrl(resolveCoverImage(article.coverImage))}
-            className="object-cover object-center"
-            sizes="(max-width: 1200px) 100vw, 1200px"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
-
-          {/* 封面浮动信息 */}
-          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 text-white">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-2.5 py-1 bg-theme-primary text-white text-xs font-mono font-bold rounded-lg shadow-xs border border-white/20">
+      <article className="w-full bg-theme-surface rounded-xl border border-theme-border/60 overflow-hidden">
+        {article.hasCover ? (
+          <div className="relative w-full h-64 sm:h-80 md:h-96 bg-theme-surface-hover">
+            <Image
+              src={resolveCoverImage(article.coverImage)}
+              alt={article.title}
+              fill
+              priority
+              unoptimized={isExternalUrl(resolveCoverImage(article.coverImage))}
+              className="object-cover object-center"
+              sizes="(max-width: 1200px) 100vw, 1200px"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 text-white">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="px-2.5 py-0.5 bg-theme-primary text-white text-xs font-mono font-bold rounded">
+                  {article.categoryName}
+                </span>
+                {article.tags?.map((tag, idx) => (
+                  <Link
+                    key={idx}
+                    href={`/articles?tag=${encodeURIComponent(tag)}`}
+                    className="px-2 py-0.5 bg-black/40 hover:bg-theme-primary text-slate-100 text-xs font-mono rounded transition-colors"
+                  >
+                    #{tag}
+                  </Link>
+                ))}
+              </div>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+                {article.title}
+              </h1>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-200 font-mono">
+                <span>{article.createdAt}</span>
+                <span>{article.readTime}</span>
+                <span>{article.views} 浏览</span>
+                <span>{article.author}</span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <header className="px-6 sm:px-10 md:px-12 pt-8 sm:pt-10 pb-6 border-b border-theme-border/50 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/articles?category=${article.category}`}
+                className="px-2.5 py-0.5 bg-theme-surface-hover text-theme-primary text-xs font-mono font-semibold rounded border border-theme-border/70"
+              >
                 {article.categoryName}
-              </span>
-              {article.tags?.map((tag, idx) => (
+              </Link>
+              {article.tags?.map((tag) => (
                 <Link
-                  key={idx}
+                  key={tag}
                   href={`/articles?tag=${encodeURIComponent(tag)}`}
-                  className="px-2 py-0.5 bg-black/40 hover:bg-theme-primary/90 backdrop-blur-md text-slate-100 text-xs font-mono rounded border border-white/20 transition-colors"
+                  className="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-theme-primary transition-colors"
                 >
                   #{tag}
                 </Link>
               ))}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight drop-shadow-md leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
               {article.title}
             </h1>
 
-            {/* 统计指标行 */}
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-200 font-mono">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-theme-primary" />
-                <span>{article.createdAt}</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-theme-primary" />
-                <span>{article.readTime}</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-slate-300" />
-                <span>{article.views} 浏览</span>
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{article.author}</span>
-              </span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-theme-primary" />{article.createdAt}</span>
+              <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-theme-primary" />{article.readTime}</span>
+              <span className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{article.views} 浏览</span>
+              <span className="inline-flex items-center gap-1"><User className="w-3.5 h-3.5" />{article.author}</span>
             </div>
-          </div>
-        </div>
+          </header>
+        )}
 
         {/* 正文区域 */}
         <div className="p-6 sm:p-10 md:p-12">
           {/* 导语引用框 */}
           {article.summary && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-theme-surface-hover/80 border border-theme-border/70 mb-8 text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed flex items-start gap-3 shadow-xs">
-              <span className="text-2xl flex-shrink-0">☀️</span>
-              <div>
-                <span className="text-xs font-bold text-theme-primary block font-mono mb-1">
-                  导语摘要
-                </span>
-                <p className="font-medium text-slate-800 dark:text-slate-200">{article.summary}</p>
-              </div>
+            <div className="pl-4 py-1 border-l-2 border-theme-primary mb-8 text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+              {article.summary}
             </div>
           )}
 
@@ -279,34 +283,22 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
             <ArticleNavigation prevArticle={neighbors.prev} nextArticle={neighbors.next} />
 
             {/* 作者名片 */}
-            <div className="mt-10 p-6 bg-theme-surface-hover/60 rounded-2xl border border-theme-border/60 flex flex-col sm:flex-row items-center gap-5">
-              {(() => {
-                const avatarSrc = resolveSafeImageUrl(config.avatar, defaultSiteConfig.avatar)
-                return (
-                  <div className="relative w-16 h-16 rounded-full overflow-hidden ring-4 ring-theme-primary/30 shadow-md flex-shrink-0">
-                    <Image
-                      src={avatarSrc}
-                      alt={config.name}
-                      fill
-                      unoptimized={isExternalUrl(avatarSrc)}
-                      className="object-cover"
-                    />
-                  </div>
-                )
-              })()}
+            <div className="mt-10 p-5 bg-theme-surface-hover/70 rounded-xl border border-theme-border flex flex-col sm:flex-row items-center gap-4">
+              <BlogLogo className="w-12 h-12 shrink-0 rounded-xl" />
               <div className="text-center sm:text-left flex-1">
                 <div className="flex items-center justify-center sm:justify-start gap-2">
-                  <h4 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm">{config.name}</h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-theme-surface text-theme-primary font-bold border border-theme-border/60">
+                  <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">{config.name}</h4>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                     {config.authorSubtitle}
                   </span>
                 </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{config.authorIntro}</p>
               </div>
               <Link
                 href="/about"
-                className="px-4 py-2 bg-theme-surface hover:bg-theme-surface-hover text-theme-primary text-xs font-bold rounded-xl border border-theme-border/70 hover:border-theme-primary transition-colors shadow-xs flex-shrink-0"
+                className="px-3.5 py-2 bg-theme-surface hover:border-theme-primary text-slate-700 dark:text-slate-200 hover:text-theme-primary text-xs font-medium rounded-lg border border-theme-border transition-colors flex-shrink-0"
               >
-                关于博主
+                关于
               </Link>
             </div>
           </div>
@@ -359,9 +351,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         <Suspense
           fallback={
             <TacticalLoader
-              title="LOADING..."
-              subtitle="正在加载文章内容..."
-              mode="full"
+              title="加载中"
+              subtitle="正在读取文章内容..."
+              mode="inline"
             />
           }
         >

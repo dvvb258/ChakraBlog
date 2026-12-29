@@ -81,22 +81,22 @@ export default function ArticleInteractions({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 p-5 bg-theme-surface-hover/80 rounded-2xl border border-theme-border/60 mt-10">
+    <div className="flex flex-wrap items-center justify-between gap-4 pt-6 mt-10 border-t border-theme-border">
       <button
         onClick={handleCopy}
         type="button"
         aria-label="复制本文链接"
-        className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-medium text-xs bg-theme-surface hover:bg-theme-surface-hover text-slate-700 dark:text-slate-200 hover:text-theme-primary border border-theme-border/60 transition-all active:scale-95 shadow-xs cursor-pointer"
+        className="flex items-center gap-2 px-3.5 py-2 rounded-lg font-medium text-xs bg-theme-surface hover:border-theme-primary text-slate-700 dark:text-slate-200 hover:text-theme-primary border border-theme-border transition-colors cursor-pointer"
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-emerald-500" />
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">已复制链接!</span>
+            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">已复制链接</span>
           </>
         ) : (
           <>
             <Share2 className="w-4 h-4 text-slate-400" />
-            <span>分享本文</span>
+            <span>分享链接</span>
           </>
         )}
       </button>
