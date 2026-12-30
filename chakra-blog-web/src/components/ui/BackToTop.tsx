@@ -91,7 +91,7 @@ export default function BackToTop() {
           type="button"
           aria-label="回到顶部"
           title={siteConfig.backToTop.title}
-          className="group relative w-11 h-11 rounded-xl bg-theme-surface border border-theme-border hover:border-theme-primary transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+          className="group relative w-11 h-11 rounded-full bg-theme-surface border border-theme-border/80 hover:border-theme-primary/60 transition-colors flex items-center justify-center cursor-pointer active:scale-95"
         >
           <div
             style={{
@@ -105,7 +105,7 @@ export default function BackToTop() {
             <KunaiIcon className="w-6 h-6 transition-transform duration-200 group-hover:-translate-y-0.5" />
           </div>
 
-          <span className="absolute -top-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap text-[10px] font-mono px-1.5 py-0.5 rounded bg-theme-surface border border-theme-border text-theme-primary">
+          <span className="absolute -top-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap text-[10px] font-mono px-2 py-0.5 rounded-full bg-theme-surface border border-theme-border/80 text-theme-primary">
             {siteConfig.backToTop.runeText}
           </span>
         </button>

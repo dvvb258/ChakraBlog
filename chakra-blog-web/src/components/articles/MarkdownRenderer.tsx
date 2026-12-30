@@ -87,8 +87,8 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             )
           },
           table: ({ children }) => (
-            <div className="overflow-x-auto my-6 rounded-xl border border-theme-border/60 shadow-xs">
-              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+            <div className="overflow-x-auto my-6 rounded-2xl border border-theme-border/80">
+              <table className="min-w-full divide-y divide-theme-border/60 text-sm">
                 {children}
               </table>
             </div>

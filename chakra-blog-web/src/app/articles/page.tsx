@@ -102,13 +102,13 @@ async function ArticlesContentAsync({
  */
 export default function ArticlesPage({ searchParams }: ArticlesPageProps) {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-      <div className="mb-8 space-y-1.5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div className="mb-8 pb-4 border-b border-theme-border/80 space-y-1.5">
+        <h1 className="font-display text-3xl font-bold text-theme-text tracking-tight">
           文章
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          按时间、阅读量、分类或标签浏览全部文章。
+        <p className="text-sm text-theme-muted">
+          按时间、阅读量、分类或标签慢慢翻看。
         </p>
       </div>
 

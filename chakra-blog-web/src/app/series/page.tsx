@@ -28,12 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-// 强制运行时动态获取，避免构建时因为内网不可达打包出空白页面
 export const dynamic = 'force-dynamic'
 
-/**
- * 专栏列表卡片网格异步子组件
- */
 async function SeriesListContentAsync({ currentPage }: { currentPage: number }) {
   const pageSize = 10
   const { items: seriesList, total } = await getSeriesList({ page: currentPage, pageSize })
@@ -41,12 +37,12 @@ async function SeriesListContentAsync({ currentPage }: { currentPage: number }) 
 
   if (seriesList.length === 0) {
     return (
-      <div className="text-center py-20 bg-theme-surface/90 rounded-3xl border border-theme-border/60 p-8 shadow-paper text-slate-400 dark:text-slate-500 text-xs font-mono space-y-4">
-        <p>暂无专题专栏</p>
+      <div className="text-center py-20 bg-theme-surface rounded-2xl border border-theme-border/80 p-8 text-theme-muted text-sm space-y-4">
+        <p>还没有整理出专题专栏</p>
         {currentPage > 1 && (
           <Link
             href="/series"
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-theme-primary text-white text-xs font-bold hover:bg-theme-primary-hover transition-colors"
+            className="inline-flex items-center gap-1 px-5 py-2 rounded-full bg-theme-primary text-theme-primary-ink text-xs font-medium hover:bg-theme-primary-hover transition-colors"
           >
             返回第一页
           </Link>
@@ -63,48 +59,53 @@ async function SeriesListContentAsync({ currentPage }: { currentPage: number }) 
         {seriesList.map((series) => (
           <div
             key={series.id}
-            className="group flex flex-col bg-theme-surface rounded-xl border border-theme-border/60 hover:border-theme-primary transition-colors overflow-hidden"
+            className="group flex flex-col bg-theme-surface rounded-2xl border border-theme-border/80 hover:border-theme-primary/50 transition-colors overflow-hidden"
           >
-            {series.hasCover ? (
-              <div className="relative w-full h-44 bg-theme-surface-hover overflow-hidden border-b border-theme-border/40">
+            {series.hasCover && (
+              <Link
+                href={`/series/${series.id}`}
+                className="relative block w-full h-44 bg-theme-surface-hover overflow-hidden"
+              >
                 <Image
                   src={series.coverImage}
                   alt={series.title}
                   fill
                   unoptimized={isExternalUrl(series.coverImage)}
-                  className="object-cover"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   sizes="(max-width: 768px) 100vw, 600px"
                 />
-              </div>
-            ) : (
-              <div
-                className="h-1.5 w-full bg-theme-primary"
-                style={series.theme ? { backgroundColor: series.theme } : undefined}
-              />
+              </Link>
             )}
 
             <div className="p-6 flex-1 flex flex-col justify-between gap-5">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-                  <span className="text-theme-primary font-semibold">{series.articleCount} 篇文章</span>
+                <div className="flex items-center justify-between text-xs font-mono text-theme-muted">
+                  <span className="inline-flex items-center gap-2 font-medium text-theme-text/85">
+                    <span
+                      className="w-2 h-2 rounded-full bg-theme-primary shrink-0"
+                      style={series.theme ? { backgroundColor: series.theme } : undefined}
+                      aria-hidden="true"
+                    />
+                    <span>{series.articleCount} 篇文章</span>
+                  </span>
                   <span>更新于 {series.updatedAt}</span>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-theme-primary transition-colors">
+                <h3 className="font-display text-xl font-bold text-theme-text group-hover:text-theme-primary transition-colors leading-snug">
                   <Link href={`/series/${series.id}`}>{series.title}</Link>
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-theme-muted leading-relaxed">
                   {series.description}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-theme-border/40 flex items-center justify-between">
-                <span className="text-xs font-mono text-slate-400">
+              <div className="pt-4 border-t border-theme-border/60 flex items-center justify-between">
+                <span className="text-xs font-mono text-theme-muted">
                   {series.author || ''}
                 </span>
                 <Link
                   href={`/series/${series.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-theme-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-theme-primary hover:underline underline-offset-4"
                 >
                   <span>进入专栏</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -120,32 +121,32 @@ async function SeriesListContentAsync({ currentPage }: { currentPage: number }) 
           {currentPage > 1 ? (
             <Link
               href={getPageHref(currentPage - 1)}
-              className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-600 dark:text-slate-300 hover:bg-theme-surface-hover hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-bold shadow-xs"
+              className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/80 text-theme-text hover:border-theme-primary/60 hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-medium"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>上一页</span>
             </Link>
           ) : (
-            <span className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-400 opacity-50 flex items-center gap-1 text-xs font-bold">
+            <span className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/60 text-theme-muted opacity-50 flex items-center gap-1 text-xs font-medium">
               <ChevronLeft className="w-4 h-4" />
               <span>上一页</span>
             </span>
           )}
 
-          <span className="px-3 py-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span className="px-3 py-2 text-xs font-mono text-theme-muted">
             第 {currentPage} / {totalPages} 页
           </span>
 
           {currentPage < totalPages ? (
             <Link
               href={getPageHref(currentPage + 1)}
-              className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-600 dark:text-slate-300 hover:bg-theme-surface-hover hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-bold shadow-xs"
+              className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/80 text-theme-text hover:border-theme-primary/60 hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-medium"
             >
               <span>下一页</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
           ) : (
-            <span className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-400 opacity-50 flex items-center gap-1 text-xs font-bold">
+            <span className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/60 text-theme-muted opacity-50 flex items-center gap-1 text-xs font-medium">
               <span>下一页</span>
               <ChevronRight className="w-4 h-4" />
             </span>
@@ -156,9 +157,6 @@ async function SeriesListContentAsync({ currentPage }: { currentPage: number }) 
   )
 }
 
-/**
- * 流式专栏列表页
- */
 export default async function SeriesPage({
   searchParams,
 }: {
@@ -168,13 +166,13 @@ export default async function SeriesPage({
   const currentPage = parsePositiveInt(resolvedParams?.page, 1)
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-      <div className="mb-8 space-y-1.5">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div className="mb-8 pb-4 border-b border-theme-border/80 space-y-1.5">
+        <h1 className="font-display text-3xl font-bold text-theme-text tracking-tight">
           专栏
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          按主题整理成系列的文章合集。
+        <p className="text-sm text-theme-muted">
+          把相关笔记收成一册，方便从头读到尾。
         </p>
       </div>
 

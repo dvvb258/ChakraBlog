@@ -40,12 +40,12 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-theme-border/60 bg-theme-surface">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 sm:gap-8 min-w-0">
+      <header className="sticky top-0 z-50 w-full bg-theme-bg border-b border-theme-border/80 transition-colors duration-300">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6 sm:gap-9 min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 font-mono font-bold text-sm tracking-tight text-slate-900 dark:text-slate-100 hover:text-theme-primary transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2.5 font-display font-bold text-base tracking-normal text-theme-text hover:text-theme-primary transition-colors whitespace-nowrap"
             >
               <BlogLogo className="w-6 h-6 shrink-0" />
               <span>{siteConfig.siteName}</span>
@@ -58,32 +58,29 @@ export default function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative px-2.5 py-1.5 text-sm transition-colors whitespace-nowrap ${
+                    className={`relative px-3 py-1.5 rounded-full text-sm transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'text-theme-primary font-semibold'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
+                        ? 'text-theme-primary bg-theme-primary/10 font-medium'
+                        : 'text-theme-muted hover:text-theme-text hover:bg-theme-surface-hover/70'
                     }`}
                   >
                     {item.label}
-                    {isActive && (
-                      <span className="absolute inset-x-2.5 -bottom-[11px] h-0.5 bg-theme-primary" />
-                    )}
                   </Link>
                 )
               })}
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="搜索文章"
-              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 bg-theme-bg hover:text-theme-primary border border-theme-border/70 hover:border-theme-primary/50 rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 text-xs text-theme-muted bg-theme-surface hover:text-theme-primary border border-theme-border/80 hover:border-theme-primary/50 rounded-full transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">搜索</span>
-              <kbd className="hidden sm:inline-flex items-center px-1 text-[10px] font-mono text-slate-400 border border-theme-border/70 rounded">
+              <span className="hidden sm:inline">找找文章</span>
+              <kbd className="hidden sm:inline-flex items-center px-1.5 text-[10px] font-mono text-theme-muted/80 bg-theme-surface-hover rounded-full">
                 {isMac ? '⌘K' : 'Ctrl K'}
               </kbd>
             </button>

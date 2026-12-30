@@ -13,8 +13,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fffdfa' },
-    { media: '(prefers-color-scheme: dark)', color: '#080c16' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f4f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#181b21' },
   ],
 }
 
@@ -69,7 +69,13 @@ export default async function RootLayout({
 }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <body className="flex flex-col min-h-screen selection:bg-theme-primary selection:text-white transition-colors duration-300">
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.min.css"
+        />
+      </head>
+      <body className="flex flex-col min-h-screen transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <RouteLoadingIndicator />
           <SiteTracker />

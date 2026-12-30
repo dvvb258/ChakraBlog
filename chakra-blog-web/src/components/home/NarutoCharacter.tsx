@@ -91,14 +91,12 @@ export default function NarutoCharacter() {
       onPointerLeave={handlePointerLeave}
     >
       <div
-        className={`${styles.stage} rounded-2xl overflow-hidden border border-theme-border bg-theme-surface ${
-          isShaking ? styles.stageShake : ''
-        }`}
+        className={`${styles.stage} ${isShaking ? styles.stageShake : ''}`}
       >
         <Image
           unoptimized
           key={charConfig.src}
-          className={styles.portrait}
+          className={`${styles.portrait} ${!isDark ? 'mix-blend-multiply' : ''}`}
           src={charConfig.src}
           width={800}
           height={800}
@@ -106,6 +104,8 @@ export default function NarutoCharacter() {
           priority
           draggable={false}
         />
+
+        <div className={styles.edgeFade} aria-hidden="true" />
 
         {isDark && isFlashing && <div className={styles.lightningFlash} aria-hidden="true" />}
 

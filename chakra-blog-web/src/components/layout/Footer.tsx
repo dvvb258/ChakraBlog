@@ -14,19 +14,21 @@ export default async function Footer() {
   }
 
   return (
-    <footer className="border-t border-theme-border/60 bg-theme-surface mt-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-        <div className="space-y-1">
-          <p className="font-mono text-slate-700 dark:text-slate-200 font-semibold">
+    <footer className="border-t border-theme-border/80 bg-theme-bg mt-20">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-theme-muted">
+        <div className="space-y-1.5">
+          <p className="font-display text-sm text-theme-text">
+            {siteConfig.quote}
+          </p>
+          <p className="font-mono text-[11px]">
             © {new Date().getFullYear()} {siteConfig.siteName}
           </p>
-          <p>{siteConfig.quote}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 font-mono">
+        <div className="flex flex-wrap items-center gap-4 text-xs">
           {totalVisits !== null && (
-            <span>
-              累计访问 <strong className="text-theme-primary">{BigInt(totalVisits).toLocaleString('zh-CN')}</strong>
+            <span className="font-mono tabular-nums">
+              来过 <strong className="text-theme-text font-semibold">{BigInt(totalVisits).toLocaleString('zh-CN')}</strong> 次
             </span>
           )}
           <Link href="/feed.xml" target="_blank" rel="alternate" type="application/rss+xml" className="hover:text-theme-primary transition-colors">

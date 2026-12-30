@@ -137,7 +137,7 @@ export default function ArticleListClient({
   return (
     <div>
       {/* 搜索与分类导航栏 */}
-      <div className="bg-theme-surface rounded-xl border border-theme-border/60 p-4 mb-6 flex flex-col gap-3">
+      <div className="bg-theme-surface rounded-2xl border border-theme-border/80 p-4 mb-6 flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           {/* 分类标签组 */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -148,18 +148,16 @@ export default function ArticleListClient({
                 <button
                   key={cat.key}
                   onClick={() => handleCategoryChange(cat.key)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                     isCurrentCat
-                      ? 'bg-theme-primary text-white shadow-xs border border-theme-primary'
-                      : 'bg-theme-surface-hover/80 text-slate-700 dark:text-slate-300 hover:text-theme-primary border border-theme-border/50 hover:border-theme-primary'
+                      ? 'bg-theme-primary text-theme-primary-ink'
+                      : 'bg-theme-surface-hover/70 text-theme-text/80 hover:text-theme-primary hover:bg-theme-surface-hover'
                   }`}
                 >
                   <span>{cat.label}</span>
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
-                      isCurrentCat
-                        ? 'bg-white/20 text-white'
-                        : 'bg-theme-border/50 text-slate-600 dark:text-slate-300'
+                    className={`text-[10px] font-mono tabular-nums ${
+                      isCurrentCat ? 'text-theme-primary-ink/80' : 'text-theme-muted'
                     }`}
                   >
                     {count}
@@ -172,21 +170,21 @@ export default function ArticleListClient({
           {/* 搜索输入框与排序选择 */}
           <div className="flex items-center gap-2">
             <form onSubmit={handleSearchSubmit} className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-theme-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="搜索标题、关键词..."
                 aria-label="搜索文章标题与关键词"
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-sans"
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-full bg-theme-bg border border-theme-border/80 focus:outline-none focus:border-theme-primary text-theme-text placeholder-theme-muted/80 transition-colors font-sans"
               />
               {search && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
                   aria-label="清空搜索内容"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-theme-muted hover:text-theme-text cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -194,17 +192,17 @@ export default function ArticleListClient({
             </form>
 
             {/* 排序按钮 */}
-            <div className="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-0.5">
+            <div className="flex items-center bg-theme-bg rounded-full border border-theme-border/80 p-0.5">
               {(['latest', 'views'] as const).map((key) => {
                 const label = key === 'latest' ? '最新' : '最热'
                 return (
                   <button
                     key={key}
                     onClick={() => handleSortChange(key)}
-                    className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 text-[11px] font-medium rounded-full transition-colors cursor-pointer ${
                       sortBy === key
-                        ? 'bg-white dark:bg-slate-700 text-theme-primary shadow-2xs font-bold'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        ? 'bg-theme-surface text-theme-primary font-semibold'
+                        : 'text-theme-muted hover:text-theme-text'
                     }`}
                   >
                     {label}
@@ -216,15 +214,15 @@ export default function ArticleListClient({
         </div>
 
         {/* 检索结果统计 */}
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <span className="text-slate-400 dark:text-slate-500 flex items-center gap-2">
+        <div className="pt-3 border-t border-theme-border/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span className="text-theme-muted flex items-center gap-2">
             {isPending && <span className="text-theme-primary">加载中…</span>}
-            <span>文章列表</span>
+            <span>文章目录</span>
             {currentTag && (
               <button
                 type="button"
                 onClick={() => updateQuery(undefined, undefined, 1, undefined, '')}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-theme-surface-hover text-theme-primary border border-theme-border/70 hover:border-theme-primary cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-theme-primary/10 text-theme-primary hover:bg-theme-primary/15 cursor-pointer"
                 aria-label="清除标签筛选"
               >
                 <span>#{currentTag}</span>
@@ -232,8 +230,8 @@ export default function ArticleListClient({
               </button>
             )}
           </span>
-          <div className="text-[11px] text-slate-400 dark:text-slate-500">
-            共找到 <strong className="text-theme-primary font-bold">{total}</strong> 篇文章
+          <div className="text-[11px] text-theme-muted">
+            共找到 <strong className="text-theme-primary font-semibold">{total}</strong> 篇文章
           </div>
         </div>
       </div>
@@ -254,7 +252,7 @@ export default function ArticleListClient({
                 onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1 || isPending}
                 aria-label="上一页"
-                className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-theme-surface-hover hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-bold shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/80 text-theme-text disabled:opacity-40 disabled:cursor-not-allowed hover:border-theme-primary/60 hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-medium cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span className="hidden sm:inline">上一页</span>
@@ -284,7 +282,7 @@ export default function ArticleListClient({
                     return (
                       <span
                         key={`${p}-${idx}`}
-                        className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs font-mono text-slate-400 select-none"
+                        className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs font-mono text-theme-muted select-none"
                       >
                         …
                       </span>
@@ -298,10 +296,10 @@ export default function ArticleListClient({
                       onClick={() => handlePageChange(p)}
                       disabled={isPending}
                       aria-current={isCurrent ? 'page' : undefined}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center ${
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs font-mono font-medium transition-colors cursor-pointer flex items-center justify-center ${
                         isCurrent
-                          ? 'bg-theme-primary text-white shadow-xs border border-theme-primary'
-                          : 'bg-theme-surface hover:bg-theme-surface-hover text-slate-600 dark:text-slate-300 border border-theme-border/60 shadow-2xs hover:border-theme-primary'
+                          ? 'bg-theme-primary text-theme-primary-ink'
+                          : 'bg-theme-surface hover:bg-theme-surface-hover text-theme-text border border-theme-border/80 hover:border-theme-primary/50'
                       }`}
                     >
                       {p}
@@ -314,7 +312,7 @@ export default function ArticleListClient({
                 onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages || isPending}
                 aria-label="下一页"
-                className="px-3 py-2 rounded-xl bg-theme-surface border border-theme-border/60 text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-theme-surface-hover hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-bold shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-full bg-theme-surface border border-theme-border/80 text-theme-text disabled:opacity-40 disabled:cursor-not-allowed hover:border-theme-primary/60 hover:text-theme-primary transition-colors flex items-center gap-1 text-xs font-medium cursor-pointer"
               >
                 <span className="hidden sm:inline">下一页</span>
                 <ChevronRight className="w-4 h-4" />
@@ -324,20 +322,20 @@ export default function ArticleListClient({
         </>
       ) : (
         /* 空状态提示 */
-        <div className="text-center py-20 bg-theme-surface/90 rounded-3xl border border-theme-border/60 p-8 shadow-paper flex flex-col items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-theme-surface-hover flex items-center justify-center text-theme-primary mb-2">
-            <FileQuestion className="w-7 h-7" />
+        <div className="text-center py-20 bg-theme-surface rounded-2xl border border-theme-border/80 p-8 flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-theme-surface-hover flex items-center justify-center text-theme-primary mb-2">
+            <FileQuestion className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 mt-2">
-            暂无匹配的文章
+          <h3 className="font-display text-lg font-bold text-theme-text mt-2">
+            没有找到匹配的文章
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
-            未检索到与当前关键词或分类相关的文章，您可以尝试更换关键词或清除筛选条件。
+          <p className="text-xs text-theme-muted mt-1 max-w-sm leading-relaxed">
+            换个关键词试试，或者先清空筛选条件看看全部内容。
           </p>
           {(currentKeyword || currentTag || currentCategory !== 'all') && (
             <button
               onClick={handleResetAll}
-              className="mt-5 px-5 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white text-xs font-bold rounded-xl shadow-xs border border-white/20 transition-all cursor-pointer"
+              className="mt-5 px-5 py-2 bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-ink text-xs font-medium rounded-full transition-colors cursor-pointer"
             >
               清空全部筛选条件
             </button>

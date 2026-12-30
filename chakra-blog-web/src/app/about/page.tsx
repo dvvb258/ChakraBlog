@@ -31,37 +31,43 @@ export default async function AboutPage() {
   const safeGithubUrl = resolveSafeExternalUrl(config.socials?.github)
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-      <section className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-8 border-b border-theme-border/60">
-        <BlogLogo className="w-20 h-20 shrink-0 rounded-2xl" />
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+      <section className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-8 border-b border-theme-border/80">
+        <BlogLogo className="w-16 h-16 shrink-0 rounded-2xl" />
 
-        <div className="space-y-2 flex-1">
+        <div className="space-y-2.5 flex-1">
           <div className="flex flex-wrap items-baseline gap-2.5">
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+            <h1 className="font-display text-3xl font-bold text-theme-text tracking-tight">
               {config.name}
             </h1>
             <span className="text-xs font-mono text-theme-primary">{config.siteName}</span>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-[15px] text-theme-text/85 leading-relaxed">
             {config.authorIntro}
           </p>
 
-          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+          <p className="font-display text-sm text-theme-muted">
             {config.quote}
           </p>
 
           {safeGithubUrl && (
-            <div className="pt-1 flex flex-wrap items-center gap-4 text-xs font-mono">
+            <div className="pt-1 flex flex-wrap items-center gap-5 text-xs font-mono">
               <Link
                 href={safeGithubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-theme-primary hover:underline"
+                className="text-theme-primary hover:underline underline-offset-4"
               >
-                GitHub →
+                GitHub ↗
               </Link>
-              <Link href="/feed.xml" target="_blank" rel="alternate" type="application/rss+xml" className="text-slate-500 hover:text-theme-primary transition-colors">
+              <Link
+                href="/feed.xml"
+                target="_blank"
+                rel="alternate"
+                type="application/rss+xml"
+                className="text-theme-muted hover:text-theme-primary transition-colors"
+              >
                 RSS 订阅
               </Link>
             </div>
@@ -69,31 +75,33 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+      <section className="space-y-2">
+        <h2 className="font-display text-2xl font-bold text-theme-text pb-3 border-b border-theme-border/80">
           常用技术栈
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <dl className="divide-y divide-theme-border/60">
           {config.about.skills.map((item) => (
             <div
               key={item.label}
-              className="p-4 rounded-xl bg-theme-surface border border-theme-border/60 space-y-1"
+              className="py-4 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-8"
             >
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              <dt className="text-xs font-mono text-theme-muted sm:w-20 shrink-0">
                 {item.label}
-              </span>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {item.value}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {item.desc}
-              </p>
+              </dt>
+              <dd className="flex-1 space-y-1">
+                <div className="font-display text-base font-bold text-theme-text">
+                  {item.value}
+                </div>
+                <p className="text-sm text-theme-muted leading-relaxed">
+                  {item.desc}
+                </p>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
 
-        <p className="text-xs font-mono text-slate-500 dark:text-slate-400 pt-2">
+        <p className="text-xs font-mono text-theme-muted pt-4">
           {config.poweredBy}
         </p>
       </section>

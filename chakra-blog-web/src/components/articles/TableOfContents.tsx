@@ -87,24 +87,24 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
     <>
       {/* 移动端：折叠目录 (< 1440px 显示) */}
       {showMobile && (
-        <div className={`${mode === 'all' || mode === 'mobile' ? 'min-[1440px]:hidden' : ''} mb-8 bg-theme-surface-hover/80 rounded-2xl border border-theme-border/60 shadow-xs p-4`}>
+        <div className={`${mode === 'all' || mode === 'mobile' ? 'min-[1440px]:hidden' : ''} mb-8 bg-theme-surface-hover/65 rounded-2xl border border-theme-border/70 p-4`}>
           <button
             onClick={() => setIsOpenMobile((prev) => !prev)}
-            className="w-full flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+            className="w-full flex items-center justify-between text-xs font-medium text-theme-text cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <AlignLeft className="w-4 h-4 text-theme-primary" />
-              <span>本文目录 ({items.length} 节)</span>
+              <span>本文目录（{items.length} 节）</span>
             </span>
             {isOpenMobile ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-theme-muted" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-theme-muted" />
             )}
           </button>
 
           {isOpenMobile && (
-            <nav className="mt-3 pt-3 border-t border-theme-border/50 space-y-1.5 max-h-64 overflow-y-auto">
+            <nav className="mt-3 pt-3 border-t border-theme-border/60 space-y-1 max-h-64 overflow-y-auto">
               {items.map((item) => {
                 const isActive = activeId === item.id
                 return (
@@ -113,11 +113,11 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
                     href={`#${item.id}`}
                     onClick={(e) => handleLinkClick(e, item.id)}
                     className={`block text-xs py-1.5 px-2.5 rounded-lg transition-colors leading-relaxed ${
-                      item.level === 3 ? 'pl-6 text-slate-500 dark:text-slate-400' : 'font-medium'
+                      item.level === 3 ? 'pl-6 text-theme-muted' : 'font-medium'
                     } ${
                       isActive
-                        ? 'bg-theme-surface text-theme-primary font-bold border-l-2 border-theme-primary'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-theme-primary hover:bg-theme-surface/60'
+                        ? 'bg-theme-surface text-theme-primary font-semibold border-l-2 border-theme-primary'
+                        : 'text-theme-text/80 hover:text-theme-primary hover:bg-theme-surface/70'
                     }`}
                   >
                     {item.text}
@@ -131,16 +131,16 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
 
       {/* 桌面端吸顶目录 */}
       {showDesktop && (
-        <div className="w-72 bg-theme-surface/95 backdrop-blur-md rounded-3xl border border-theme-border/60 shadow-paper p-5 transition-all">
+        <div className="w-72 bg-theme-surface rounded-2xl border border-theme-border/80 p-5">
           {/* 标题栏 */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-theme-border/40 mb-3.5">
+          <div className="flex items-center justify-between pb-3 border-b border-theme-border/60 mb-3">
             <div className="flex items-center gap-2">
               <AlignLeft className="w-4 h-4 text-theme-primary" />
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-wider">
+              <span className="font-display text-sm font-bold text-theme-text">
                 文章目录
               </span>
             </div>
-            <span className="text-[10px] font-mono font-semibold text-theme-primary bg-theme-surface-hover px-2 py-0.5 rounded-md border border-theme-border/60">
+            <span className="text-[11px] font-mono text-theme-muted">
               {items.length} 节
             </span>
           </div>
@@ -148,7 +148,7 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
           {/* 目录列表 */}
           <nav
             ref={navContainerRef}
-            className="space-y-1.5 max-h-[calc(100vh-200px)] overflow-y-auto pr-1 scroll-smooth"
+            className="space-y-1 max-h-[calc(100vh-200px)] overflow-y-auto pr-1 scroll-smooth"
           >
             {items.map((item) => {
               const isActive = activeId === item.id
@@ -158,14 +158,14 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
                   href={`#${item.id}`}
                   data-toc-id={item.id}
                   onClick={(e) => handleLinkClick(e, item.id)}
-                  className={`block text-xs py-2 px-3 rounded-xl transition-all leading-relaxed ${
+                  className={`block text-xs py-1.5 px-3 rounded-lg transition-colors leading-relaxed ${
                     item.level === 3
-                      ? 'pl-5 text-slate-500 dark:text-slate-400 text-[11px]'
-                      : 'font-semibold text-slate-700 dark:text-slate-200'
+                      ? 'pl-5 text-theme-muted text-[11px]'
+                      : 'font-medium text-theme-text/85'
                   } ${
                     isActive
-                      ? 'bg-theme-surface-hover text-theme-primary font-bold shadow-2xs translate-x-1 border-l-2 border-theme-primary'
-                      : 'hover:text-theme-primary hover:bg-theme-surface-hover/50'
+                      ? 'bg-theme-primary/10 text-theme-primary font-semibold'
+                      : 'hover:text-theme-primary hover:bg-theme-surface-hover/60'
                   }`}
                   title={item.text}
                 >

@@ -8,11 +8,16 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        display: ['var(--font-display)'],
+      },
       colors: {
         // 主题系统语义 Tokens (通过 CSS 变量 RGB 通道驱动，支持任意透明度如 /20, /80)
         theme: {
           primary: 'rgb(var(--theme-primary) / <alpha-value>)',
           'primary-hover': 'rgb(var(--theme-primary-hover) / <alpha-value>)',
+          'primary-ink': 'rgb(var(--theme-primary-ink) / <alpha-value>)',
           secondary: 'rgb(var(--theme-secondary) / <alpha-value>)',
           'secondary-hover': 'rgb(var(--theme-secondary-hover) / <alpha-value>)',
           accent: 'rgb(var(--theme-accent) / <alpha-value>)',
@@ -28,6 +33,7 @@ export default {
         ninja: {
           primary: 'rgb(var(--theme-primary) / <alpha-value>)',
           'primary-hover': 'rgb(var(--theme-primary-hover) / <alpha-value>)',
+          'primary-ink': 'rgb(var(--theme-primary-ink) / <alpha-value>)',
           secondary: 'rgb(var(--theme-secondary) / <alpha-value>)',
           'secondary-hover': 'rgb(var(--theme-secondary-hover) / <alpha-value>)',
           accent: 'rgb(var(--theme-accent) / <alpha-value>)',
