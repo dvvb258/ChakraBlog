@@ -28,7 +28,6 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
 
     if (headingElements.length === 0) return
 
-    // 创建滚动观察器高亮当前阅读位置
     const observer = new IntersectionObserver(
       (entries) => {
         const visibleEntries = entries.filter((entry) => entry.isIntersecting)
@@ -53,7 +52,6 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
     }
   }, [items])
 
-  // 监听 activeId 变动并平滑滚动到视野内
   useEffect(() => {
     if (!activeId || !navContainerRef.current) return
     const activeLink = navContainerRef.current.querySelector<HTMLElement>(
@@ -85,9 +83,8 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
 
   return (
     <>
-      {/* 移动端：折叠目录 (< 1440px 显示) */}
       {showMobile && (
-        <div className={`${mode === 'all' || mode === 'mobile' ? 'min-[1440px]:hidden' : ''} mb-8 bg-theme-surface-hover/65 rounded-2xl border border-theme-border/70 p-4`}>
+        <div className={`${mode === 'all' || mode === 'mobile' ? 'xl:hidden' : ''} mb-8 bg-theme-surface-hover/65 rounded-lg border border-theme-border/70 p-4`}>
           <button
             onClick={() => setIsOpenMobile((prev) => !prev)}
             className="w-full flex items-center justify-between text-xs font-medium text-theme-text cursor-pointer"
@@ -129,14 +126,12 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
         </div>
       )}
 
-      {/* 桌面端吸顶目录 */}
       {showDesktop && (
-        <div className="w-72 bg-theme-surface rounded-2xl border border-theme-border/80 p-5">
-          {/* 标题栏 */}
+        <div className="w-full bg-theme-surface rounded-lg border border-theme-border/80 p-5">
           <div className="flex items-center justify-between pb-3 border-b border-theme-border/60 mb-3">
             <div className="flex items-center gap-2">
               <AlignLeft className="w-4 h-4 text-theme-primary" />
-              <span className="font-display text-sm font-bold text-theme-text">
+              <span className="text-sm font-semibold text-theme-text">
                 文章目录
               </span>
             </div>
@@ -145,7 +140,6 @@ export default function TableOfContents({ items, mode = 'all' }: TableOfContents
             </span>
           </div>
 
-          {/* 目录列表 */}
           <nav
             ref={navContainerRef}
             className="space-y-1 max-h-[calc(100vh-200px)] overflow-y-auto pr-1 scroll-smooth"

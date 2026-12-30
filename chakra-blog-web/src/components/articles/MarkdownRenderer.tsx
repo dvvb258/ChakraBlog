@@ -10,9 +10,7 @@ interface MarkdownRendererProps {
   content: string
 }
 
-/**
- * 递归提取 React 节点树中的纯文本字符串，避免遇到富文本/行内代码时求值为 "[object Object]"
- */
+// Recursively extract plain text from React nodes so headings containing inline code generate valid slugs.
 function getNodeText(node: React.ReactNode): string {
   if (node == null || typeof node === 'boolean') {
     return ''
@@ -69,7 +67,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
               </h3>
             )
           },
-          // 消除 ReactMarkdown 默认的外层 <pre> 包裹，避免与 CodeBlock 内部的 <pre> 产生非法嵌套
+          // Avoid nesting CodeBlock's <pre> inside ReactMarkdown's default <pre> wrapper.
           pre: ({ children }) => <>{children}</>,
           code: ({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) => {
             const match = /language-([^\s]+)/.exec(className || '')
@@ -87,7 +85,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             )
           },
           table: ({ children }) => (
-            <div className="overflow-x-auto my-6 rounded-2xl border border-theme-border/80">
+            <div className="overflow-x-auto my-6 rounded-lg border border-theme-border/80">
               <table className="min-w-full divide-y divide-theme-border/60 text-sm">
                 {children}
               </table>

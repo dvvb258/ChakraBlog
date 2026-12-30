@@ -1,23 +1,16 @@
-/**
- * Markdown 工具函数（可在服务端和客户端使用）
- */
-
-/**
- * 剥除 Markdown 行内格式标记，提取出纯文本
- */
 export function stripMarkdown(text: string): string {
   if (!text) return ''
   return text
-    .replace(/`([^`]+)`/g, '$1') // 行内代码 `code`
-    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1') // 粗斜体 ***text***
-    .replace(/\*\*([^*]+)\*\*/g, '$1') // 粗体 **text**
-    .replace(/\*([^*]+)\*/g, '$1') // 斜体 *text*
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
     .replace(/___([^_]+)___/g, '$1')
     .replace(/__([^_]+)__/g, '$1')
     .replace(/_([^_]+)_/g, '$1')
-    .replace(/~~([^~]+)~~/g, '$1') // 删除线 ~~text~~
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // 链接 [text](url)
-    .replace(/<[^>]+>/g, '') // 常见 HTML 标签
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
     .trim()
 }
 
@@ -35,9 +28,7 @@ export interface TocItem {
   line: number
 }
 
-/**
- * 创建确定性标题 ID 分配器，确保重复标题或纯符号标题也能获得唯一且稳定的锚点 ID
- */
+// Allocate deterministic unique anchor IDs across repeated or punctuation-only headings.
 export function createHeadingSlugger(): (text: string) => string {
   const counts = new Map<string, number>()
 

@@ -10,14 +10,14 @@ export default async function Footer() {
   try {
     totalVisits = await getSystemVisits()
   } catch {
-    // Non-critical stat; ignore so footer never blocks rendering.
+    // Non-critical stat; keep footer rendering if the API is unreachable.
   }
 
   return (
     <footer className="border-t border-theme-border/80 bg-theme-bg mt-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-theme-muted">
-        <div className="space-y-1.5">
-          <p className="font-display text-sm text-theme-text">
+        <div className="space-y-1">
+          <p className="font-editorial text-sm font-medium text-theme-text">
             {siteConfig.quote}
           </p>
           <p className="font-mono text-[11px]">
@@ -28,7 +28,7 @@ export default async function Footer() {
         <div className="flex flex-wrap items-center gap-4 text-xs">
           {totalVisits !== null && (
             <span className="font-mono tabular-nums">
-              来过 <strong className="text-theme-text font-semibold">{BigInt(totalVisits).toLocaleString('zh-CN')}</strong> 次
+              访问 <strong className="text-theme-text font-semibold">{BigInt(totalVisits).toLocaleString('zh-CN')}</strong> 次
             </span>
           )}
           <Link href="/feed.xml" target="_blank" rel="alternate" type="application/rss+xml" className="hover:text-theme-primary transition-colors">

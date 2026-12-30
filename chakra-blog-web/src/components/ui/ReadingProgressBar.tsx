@@ -26,9 +26,12 @@ export default function ReadingProgressBar() {
   if (progress <= 0) return null
 
   return (
-    <div className="fixed top-14 left-0 right-0 h-[2.5px] z-40 bg-transparent pointer-events-none">
+    <div
+      className="fixed top-16 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none"
+      aria-hidden="true"
+    >
       <div
-        className="h-full bg-theme-primary transition-all duration-150 ease-out shadow-[0_0_8px_rgba(var(--theme-shadow-rgb),0.5)]"
+        className="h-full bg-theme-primary transition-[width] duration-150 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

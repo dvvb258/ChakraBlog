@@ -26,8 +26,8 @@ export default function TacticalLoader({
       aria-label={subtitle}
     >
       <div className="w-6 h-6 rounded-full border-2 border-theme-border border-t-theme-primary animate-spin mb-3" />
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{title}</p>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
+      <p className="text-sm font-medium text-theme-text">{title}</p>
+      <p className="text-xs text-theme-muted mt-1">{subtitle}</p>
     </div>
   )
 }

@@ -8,7 +8,7 @@ export default function SeriesLoading() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="bg-theme-surface rounded-2xl border border-theme-border/80 overflow-hidden">
+          <div key={i} className="bg-theme-surface rounded-lg border border-theme-border/80 overflow-hidden">
             <div className="h-44 bg-theme-surface-hover animate-pulse" />
             <div className="p-6 space-y-3">
               <div className="h-5 w-3/4 bg-theme-surface-hover rounded animate-pulse" />

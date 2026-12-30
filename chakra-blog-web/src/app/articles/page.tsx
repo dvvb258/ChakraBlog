@@ -36,9 +36,6 @@ type ArticlesPageProps = {
   }>
 }
 
-/**
- * 文章列表数据获取与交互组件
- */
 async function ArticlesContentAsync({
   searchParams,
 }: {
@@ -65,7 +62,7 @@ async function ArticlesContentAsync({
   const pageSize = 10
   const isFiltered = currentCategory !== 'all' || Boolean(currentTag) || Boolean(currentKeyword)
 
-  // 并行请求：当前筛选条件下的真实文章列表、全部分类统计，以及筛选时的全站文章总数
+  // Fetch filtered articles, category counts, and unfiltered total in parallel.
   const [articlesRes, categories, allArticlesRes] = await Promise.all([
     getArticles({
       category: currentCategory === 'all' ? undefined : currentCategory,
@@ -97,18 +94,15 @@ async function ArticlesContentAsync({
   )
 }
 
-/**
- * 文章归档列表页面
- */
 export default function ArticlesPage({ searchParams }: ArticlesPageProps) {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
       <div className="mb-8 pb-4 border-b border-theme-border/80 space-y-1.5">
-        <h1 className="font-display text-3xl font-bold text-theme-text tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-theme-text tracking-tight">
           文章
         </h1>
         <p className="text-sm text-theme-muted">
-          按时间、阅读量、分类或标签慢慢翻看。
+          按分类、标签、关键词或阅读量筛选。
         </p>
       </div>
 

@@ -5,11 +5,9 @@ import { getSiteConfig } from '@/lib/site-config'
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // 站点地址来自后台「站点设置」，需在请求内读取（不能在模块顶层固化）
   const config = await getSiteConfig()
   const BASE_URL = config.url.replace(/\/$/, '')
 
-  // 静态路由
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
@@ -37,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  // 动态文章与系列路由（后端不可用时降级只返回静态路由，避免 sitemap 返回 500）
+  // Degrade to static routes when upstream API is temporarily unreachable.
   let articles: Awaited<ReturnType<typeof getAllArticlesForSitemap>> = []
   let series: Awaited<ReturnType<typeof getAllSeriesForSitemap>> = []
   try {
@@ -46,8 +44,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getAllSeriesForSitemap(),
     ])
   } catch (error) {
-    console.error('[Sitemap] 获取动态路由失败，已降级返回静态路由:', error)
+    console.error('[Sitemap] Failed to load dynamic routes:', error)
   }
+
   const articleRoutes: MetadataRoute.Sitemap = articles.map((art) => {
     const parsedDate = art.updatedAt ? new Date(art.updatedAt) : new Date()
     const validDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate
@@ -59,7 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
-  // 动态系列路由（使用专栏真实的更新日期）
   const seriesRoutes: MetadataRoute.Sitemap = series.map((s) => {
     const parsedDate = s.updatedAt ? new Date(s.updatedAt) : new Date()
     const validDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate

@@ -1,9 +1,9 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
+import 'lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import WebFontLoader from '@/components/layout/WebFontLoader'
 import RouteLoadingIndicator from '@/components/loading/RouteLoadingIndicator'
 import SiteTracker from '@/components/analytics/SiteTracker'
 import BackToTop from '@/components/ui/BackToTop'
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 }
 
 /**
- * 站点元数据：从后端「站点设置」读取，后台修改后 60 秒内生效，无需重新打包
+ * Default site metadata resolved from static config and runtime SITE_URL.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig()
@@ -70,12 +70,8 @@ export default async function RootLayout({
 }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-      </head>
-      <body className="flex flex-col min-h-screen transition-colors duration-300">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <WebFontLoader />
+      <body className="flex flex-col min-h-screen transition-colors duration-200">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <RouteLoadingIndicator />
           <SiteTracker />
 

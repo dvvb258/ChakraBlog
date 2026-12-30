@@ -34,10 +34,10 @@ export default function NotFound() {
 
         <div className="space-y-1.5">
           <div className="text-sm font-mono text-theme-primary font-semibold tracking-wider">404</div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-theme-text">{cfg.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-theme-text">{cfg.title}</h1>
         </div>
 
-        <p className="font-display text-sm sm:text-[15px] text-theme-text/80 leading-relaxed">
+        <p className="font-editorial text-sm sm:text-[15px] text-theme-text/80 leading-relaxed">
           {cfg.quote}
         </p>
         <p className="text-xs text-theme-muted">
@@ -47,15 +47,15 @@ export default function NotFound() {
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="px-5 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-ink text-sm font-medium rounded-full transition-colors"
+            className="px-4 py-2 bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-ink text-sm font-medium rounded-lg transition-colors"
           >
             返回首页
           </Link>
           <Link
             href="/articles"
-            className="px-5 py-2.5 bg-theme-surface border border-theme-border/80 hover:border-theme-primary/60 text-theme-text hover:text-theme-primary text-sm font-medium rounded-full transition-colors"
+            className="px-4 py-2 bg-theme-surface border border-theme-border/80 hover:border-theme-primary/60 text-theme-text hover:text-theme-primary text-sm font-medium rounded-lg transition-colors"
           >
-            去翻翻文章
+            浏览文章
           </Link>
         </div>
       </div>

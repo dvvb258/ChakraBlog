@@ -33,11 +33,11 @@ export default async function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
       <section className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-8 border-b border-theme-border/80">
-        <BlogLogo className="w-16 h-16 shrink-0 rounded-2xl" />
+        <BlogLogo className="w-14 h-14 shrink-0 rounded-xl" />
 
         <div className="space-y-2.5 flex-1">
           <div className="flex flex-wrap items-baseline gap-2.5">
-            <h1 className="font-display text-3xl font-bold text-theme-text tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-theme-text tracking-tight">
               {config.name}
             </h1>
             <span className="text-xs font-mono text-theme-primary">{config.siteName}</span>
@@ -47,7 +47,7 @@ export default async function AboutPage() {
             {config.authorIntro}
           </p>
 
-          <p className="font-display text-sm text-theme-muted">
+          <p className="font-editorial text-sm text-theme-muted">
             {config.quote}
           </p>
 
@@ -76,7 +76,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-display text-2xl font-bold text-theme-text pb-3 border-b border-theme-border/80">
+        <h2 className="text-xl font-bold tracking-tight text-theme-text pb-3 border-b border-theme-border/80">
           常用技术栈
         </h2>
 
@@ -90,7 +90,7 @@ export default async function AboutPage() {
                 {item.label}
               </dt>
               <dd className="flex-1 space-y-1">
-                <div className="font-display text-base font-bold text-theme-text">
+                <div className="text-base font-semibold text-theme-text">
                   {item.value}
                 </div>
                 <p className="text-sm text-theme-muted leading-relaxed">

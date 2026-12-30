@@ -4,25 +4,25 @@
 
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-display: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti", "Songti SC", "Noto Serif SC", Georgia, serif;
+  /* Self-hosted WenKai first so Windows DirectWrite does not swallow CJK via Segoe UI font linking. */
+  --font-editorial: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "PingFang SC", "Microsoft YaHei", serif;
 
-  /* Light mode: warm paper matching naruto.webp (#f6f4f0) & kakashi-404.webp (#f7f6f2) */
-  --theme-primary: 194 75 28;           /* warm persimmon (#c24b1c) */
+  /* Light mode: warm paper palette matching naruto.webp (#f6f4f0) */
+  --theme-primary: 194 75 28;           /* persimmon (#c24b1c) */
   --theme-primary-hover: 158 58 20;     /* deep persimmon (#9e3a14) */
   --theme-primary-ink: 255 255 255;     /* white ink on persimmon */
   --theme-secondary: 217 119 6;         /* warm ochre (#d97706) */
-  --theme-secondary-hover: 180 83 9;    /* amber-700 (#b45309) */
+  --theme-secondary-hover: 180 83 9;    /* deep ochre (#b45309) */
   --theme-accent: 63 118 82;            /* muted leaf green (#3f7652) */
-  --theme-surface: 252 251 248;         /* warm ivory paper (#fcfbf8) */
-  --theme-surface-hover: 239 235 227;   /* soft parchment wash (#efebe3) */
-  --theme-border: 222 215 204;          /* warm linen hairline (#ded7cc) */
+  --theme-surface: 252 251 248;         /* ivory surface (#fcfbf8) */
+  --theme-surface-hover: 239 235 227;   /* parchment hover (#efebe3) */
+  --theme-border: 222 215 204;          /* linen hairline (#ded7cc) */
   --theme-border-hover: 194 75 28;      /* active persimmon */
-  --theme-text: 41 37 33;               /* warm charcoal ink (#292521) */
-  --theme-muted: 115 106 96;            /* warm sepia gray (#736a60) */
+  --theme-text: 41 37 33;               /* charcoal ink (#292521) */
+  --theme-muted: 115 106 96;            /* warm gray (#736a60) */
   --theme-bg: 246 244 240;              /* paper canvas (#f6f4f0) */
   --theme-shadow-rgb: 41, 37, 33;
 
-  /* Solid CSS color tokens */
   --theme-color-primary: #c24b1c;
   --theme-color-primary-hover: #9e3a14;
   --theme-color-secondary: #d97706;
@@ -53,32 +53,32 @@ body {
 }
 
 .dark {
-  /* Dark mode: calm night slate matching sasuke.webp (#181b21) */
-  --theme-primary: 125 178 242;         /* soft moonlight blue (#7db2f2) */
-  --theme-primary-hover: 162 201 247;   /* lighter sky blue (#a2c9f7) */
-  --theme-primary-ink: 24 27 33;        /* dark ink for crisp contrast on sky blue */
-  --theme-secondary: 148 163 218;       /* muted periwinkle (#94a3da) */
-  --theme-secondary-hover: 179 191 230; /* soft periwinkle (#b3bfe6) */
+  /* Dark mode: calm night slate matching sasuke.webp (#181b21) with desaturated steel blue */
+  --theme-primary: 138 180 214;         /* muted steel blue (#8ab4d6) */
+  --theme-primary-hover: 164 199 227;   /* lighter steel blue (#a4c7e3) */
+  --theme-primary-ink: 20 24 31;        /* dark ink on steel blue */
+  --theme-secondary: 158 172 204;       /* muted slate blue (#9eaccc) */
+  --theme-secondary-hover: 185 196 220; /* light slate blue (#b9c4dc) */
   --theme-accent: 110 193 158;          /* soft sage (#6ec19e) */
-  --theme-surface: 30 34 42;            /* gentle slate lift (#1e222a) */
-  --theme-surface-hover: 37 42 52;      /* hover slate (#252a34) */
-  --theme-border: 48 54 66;             /* calm slate hairline (#303642) */
-  --theme-border-hover: 125 178 242;    /* active moonlight blue */
-  --theme-text: 236 240 245;            /* soft paper off-white (#ecf0f5) */
-  --theme-muted: 148 158 175;           /* warm slate muted (#949eaf) */
+  --theme-surface: 30 34 42;            /* slate card (#1e222a) */
+  --theme-surface-hover: 37 42 52;      /* slate hover (#252a34) */
+  --theme-border: 48 54 66;             /* slate hairline (#303642) */
+  --theme-border-hover: 138 180 214;    /* active steel blue */
+  --theme-text: 232 236 240;            /* off-white ink (#e8ecf0) */
+  --theme-muted: 148 158 175;           /* slate muted (#949eaf) */
   --theme-bg: 24 27 33;                 /* night slate canvas (#181b21) */
   --theme-shadow-rgb: 0, 0, 0;
 
-  --theme-color-primary: #7db2f2;
-  --theme-color-primary-hover: #a2c9f7;
-  --theme-color-secondary: #94a3da;
-  --theme-color-secondary-hover: #b3bfe6;
+  --theme-color-primary: #8ab4d6;
+  --theme-color-primary-hover: #a4c7e3;
+  --theme-color-secondary: #9eaccc;
+  --theme-color-secondary-hover: #b9c4dc;
   --theme-color-accent: #6ec19e;
   --theme-color-surface: #1e222a;
   --theme-color-surface-hover: #252a34;
   --theme-color-border: #303642;
-  --theme-color-border-hover: #7db2f2;
-  --theme-color-text: #ecf0f5;
+  --theme-color-border-hover: #8ab4d6;
+  --theme-color-text: #e8ecf0;
   --theme-color-muted: #949eaf;
   --theme-color-bg: #181b21;
 }
@@ -106,35 +106,37 @@ html.dark body,
 }
 
 .prose-article h1 {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
+  font-family: var(--font-editorial);
+  font-size: 1.85rem;
   font-weight: 700;
   color: var(--theme-color-text);
   margin-top: 2rem;
   margin-bottom: 1.15rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .prose-article h2 {
-  font-family: var(--font-display);
-  font-size: 1.48rem;
+  font-family: var(--font-editorial);
+  font-size: 1.45rem;
   font-weight: 700;
   color: var(--theme-color-text);
   margin-top: 2.3rem;
   margin-bottom: 1rem;
   padding-left: 12px;
   border-left: 3px solid var(--theme-color-primary);
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
 }
 
 .prose-article h3 {
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 700;
+  font-family: var(--font-editorial);
+  font-size: 1.18rem;
+  font-weight: 600;
   color: var(--theme-color-text);
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
 }
 
 .prose-article p {
@@ -157,7 +159,7 @@ html.dark body,
 
 .prose-article pre {
   background: #14171d;
-  color: #e2e8f0;
+  color: #e4e7ec;
   padding: 1.25rem;
   border-radius: 12px;
   overflow-x: auto;
@@ -166,6 +168,85 @@ html.dark body,
   line-height: 1.65;
   margin: 1.5rem 0;
   border: 1px solid var(--theme-color-border);
+}
+
+/* Warm-slate Prism syntax theme tuned for #14171d code blocks */
+.code-block-surface {
+  background: #14171d;
+  color: #e4e7ec;
+  border: 1px solid #282d37;
+}
+
+.code-block-header {
+  background: #1a1f28;
+  border-bottom: 1px solid #282d37;
+}
+
+.code-block-surface .token.comment,
+.code-block-surface .token.prolog,
+.code-block-surface .token.doctype,
+.code-block-surface .token.cdata {
+  color: #7c8798;
+  font-style: italic;
+}
+
+.code-block-surface .token.punctuation {
+  color: #9aa4b4;
+}
+
+.code-block-surface .token.namespace {
+  opacity: 0.8;
+}
+
+.code-block-surface .token.property,
+.code-block-surface .token.constant,
+.code-block-surface .token.symbol,
+.code-block-surface .token.number,
+.code-block-surface .token.boolean {
+  color: #f0b96a;
+}
+
+.code-block-surface .token.tag,
+.code-block-surface .token.selector,
+.code-block-surface .token.keyword,
+.code-block-surface .token.operator,
+.code-block-surface .token.atrule {
+  color: #f08a6c;
+}
+
+.code-block-surface .token.attr-name,
+.code-block-surface .token.function,
+.code-block-surface .token.class-name {
+  color: #8ab4d6;
+}
+
+.code-block-surface .token.string,
+.code-block-surface .token.char,
+.code-block-surface .token.attr-value,
+.code-block-surface .token.inserted {
+  color: #84c79c;
+}
+
+.code-block-surface .token.entity,
+.code-block-surface .token.url,
+.code-block-surface .token.variable,
+.code-block-surface .token.regex,
+.code-block-surface .token.builtin,
+.code-block-surface .token.important {
+  color: #c7a9eb;
+}
+
+.code-block-surface .token.deleted {
+  color: #f07c86;
+}
+
+.code-block-surface .token.bold,
+.code-block-surface .token.important {
+  font-weight: 600;
+}
+
+.code-block-surface .token.italic {
+  font-style: italic;
 }
 
 .prose-article code:not(pre code) {

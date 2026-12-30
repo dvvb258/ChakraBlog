@@ -1,8 +1,3 @@
-/**
- * 核心博客数据模型定义
- * 与 .NET 10 Web API 后端 DTO 及渲染呈现规范对齐
- */
-
 export interface Article {
   id: string
   title: string
@@ -18,7 +13,7 @@ export interface Article {
   readTime?: string
   views: number
   createdAt: string
-  /** 保留后端完整 ISO 发布时间戳，供 RSS / OpenGraph / JSON-LD 使用 */
+  /** Full ISO-8601 publish timestamp used by RSS, OpenGraph, and JSON-LD. */
   publishedAt?: string
   updatedAt?: string
   seriesId?: string | null

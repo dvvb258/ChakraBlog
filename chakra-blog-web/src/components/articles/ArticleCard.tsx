@@ -27,7 +27,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
   const readingTimeText = formatReadingTime(readingTime)
 
   return (
-    <article className="group flex flex-col bg-theme-surface rounded-2xl border border-theme-border/80 hover:border-theme-primary/50 transition-colors overflow-hidden">
+    <article className="group flex flex-col bg-theme-surface rounded-lg border border-theme-border/80 hover:border-theme-primary/50 transition-colors overflow-hidden">
       {hasCover && (
         <Link
           href={`/articles/${id}`}
@@ -60,7 +60,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
             <span>{views} 阅读</span>
           </div>
 
-          <h3 className="font-display text-lg font-bold text-theme-text group-hover:text-theme-primary transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-editorial text-[17px] font-semibold tracking-tight text-theme-text group-hover:text-theme-primary transition-colors line-clamp-2 leading-snug">
             <Link href={`/articles/${id}`}>{title}</Link>
           </h3>
 

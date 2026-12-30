@@ -13,38 +13,33 @@ export interface SkillItem {
 const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').trim().replace(/\/+$/, '')
 
 /**
- * Static Naruto-themed personal blog configuration.
- * Replace the 6 asset paths under /images/naruto/ with OSS/CDN URLs whenever desired.
+ * Static site configuration. Image paths under /images/naruto/ can be replaced with OSS/CDN URLs.
  */
 export const siteConfig = {
-  themePreset: 'anime' as const,
-
   name: 'Chakra',
   siteName: 'chakra.blog',
   url: rawSiteUrl,
   title: 'chakra.blog',
-  description: '个人技术笔记，记录 .NET、AI Agent 与日常工程实践。',
+  description: '个人技术博客，记录 .NET、AI Agent 与工程实践。',
   keywords: ['.NET', 'C#', 'AI Agent', '工程实践'],
 
   avatar: '/favicon.svg',
   favicon: '/favicon.svg',
   defaultCover: '/images/naruto/cover-konoha.webp',
 
-  workshopName: 'chakra.blog',
-  quote: '写代码，记笔记，留点值得回头看的东西。',
-  authorSubtitle: '个人博客',
-  authorIntro: '平时折腾 .NET、AI Agent 和容器部署，把踩过的坑和整理好的笔记写在这里。',
+  quote: '记录 .NET、AI Agent 与工程实践。',
+  authorSubtitle: '作者',
+  authorIntro: '主要写 .NET 后端、AI Agent 和容器部署，这里整理日常踩坑和实践笔记。',
   poweredBy: 'Built on ChakraCore',
 
   hero: {
     readButtonText: '浏览文章',
-    seriesButtonText: '查看专栏',
+    seriesButtonText: '专栏',
   },
 
   home: {
     latestArticlesTitle: '最新文章',
-    allArticlesText: '全部文章',
-    emptyArticlesText: '还没有发布文章',
+    emptyArticlesText: '暂无已发布文章',
   },
 
   about: {
@@ -59,31 +54,22 @@ export const siteConfig = {
   character: {
     light: {
       name: '漩涡鸣人',
-      status: '鸣人',
-      activeStatus: 'Spiral',
       actionPrompt: '点击掌心互动',
       src: '/images/naruto/naruto.webp',
     },
     dark: {
       name: '宇智波佐助',
-      status: '佐助',
-      activeStatus: 'Spark',
       actionPrompt: '点击掌心互动',
       src: '/images/naruto/sasuke.webp',
     },
   },
 
   notFound: {
-    title: '页面不见了',
+    title: '页面不存在',
     quote: '抱歉，我在人生的道路上迷失了方向…… —— 旗木卡卡西',
-    description: '这个地址不存在，或者已经被移走了。',
+    description: '这个地址不存在，或者已被移除。',
     image: '/images/naruto/kakashi-404.webp',
     imageAlt: '旗木卡卡西 · 迷失方向',
-  },
-
-  backToTop: {
-    runeText: '飞雷神',
-    title: '回到顶部',
   },
 
   socials: {

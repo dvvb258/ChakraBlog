@@ -23,7 +23,7 @@ export default function Badge({ children, variant = 'theme', className = '' }: B
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium font-mono border rounded-full transition-colors ${
+      className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium font-mono border rounded-md transition-colors ${
         variantStyles[variant] || themeStyle
       } ${className}`}
     >

@@ -3,8 +3,8 @@ import TacticalLoader from '@/components/loading/TacticalLoader'
 export default function Loading() {
   return (
     <TacticalLoader
-      title="CONNECTING..."
-      subtitle="数据加载中..."
+      title="加载中"
+      subtitle="正在读取页面..."
       mode="full"
     />
   )
