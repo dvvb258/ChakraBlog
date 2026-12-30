@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import WebFontLoader from '@/components/layout/WebFontLoader'
 import RouteLoadingIndicator from '@/components/loading/RouteLoadingIndicator'
 import SiteTracker from '@/components/analytics/SiteTracker'
 import BackToTop from '@/components/ui/BackToTop'
@@ -70,13 +71,11 @@ export default async function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.min.css"
-        />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
       </head>
       <body className="flex flex-col min-h-screen transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <WebFontLoader />
           <RouteLoadingIndicator />
           <SiteTracker />
 
