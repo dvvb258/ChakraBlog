@@ -268,7 +268,6 @@ export default function ChakraJutsuCanvas({
   const modeRef = useRef(mode)
   const fadingRef = useRef(fading)
   const opacityRef = useRef(mode === 'full' ? 1 : 0)
-  const burstAgeRef = useRef(0)
   const boltsRef = useRef<LightningBolt[]>([])
   const sparksRef = useRef<SparkStreak[]>([])
   const motesRef = useRef<RasenganMote[]>([])
@@ -283,7 +282,6 @@ export default function ChakraJutsuCanvas({
   // Trigger opening snap ring and initial violent arcs on each click burst
   useEffect(() => {
     if (burstKey === 0) return
-    burstAgeRef.current = 0
     opacityRef.current = 1
 
     const canvas = canvasRef.current
@@ -758,7 +756,6 @@ export default function ChakraJutsuCanvas({
       }
 
       frameRef.current += 1
-      burstAgeRef.current += 1
       const time = frameRef.current
       const isFull = modeRef.current === 'full'
       const isFading = fadingRef.current

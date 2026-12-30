@@ -1,4 +1,4 @@
-export function stripMarkdown(text: string): string {
+function stripMarkdown(text: string): string {
   if (!text) return ''
   return text
     .replace(/`([^`]+)`/g, '$1')
@@ -29,7 +29,7 @@ export interface TocItem {
 }
 
 // Allocate deterministic unique anchor IDs across repeated or punctuation-only headings.
-export function createHeadingSlugger(): (text: string) => string {
+function createHeadingSlugger(): (text: string) => string {
   const counts = new Map<string, number>()
 
   return (text: string) => {
@@ -78,5 +78,3 @@ export function extractToc(markdown: string): TocItem[] {
 
   return items
 }
-
-export const extractHeadings = extractToc

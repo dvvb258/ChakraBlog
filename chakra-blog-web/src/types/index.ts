@@ -22,7 +22,6 @@ export interface Article {
 export interface Series {
   id: string
   title: string
-  name?: string
   description: string
   coverImage: string
   hasCover: boolean
@@ -36,7 +35,6 @@ export interface Series {
 export interface Category {
   key: string
   label: string
-  icon: string
   count: number
 }
 

@@ -1,10 +1,4 @@
-import { Category } from '@/types'
-
-export const CATEGORIES: Category[] = [
-  { key: 'all', label: '全部', icon: 'Sparkles', count: 0 },
-]
-
-export interface SkillItem {
+interface SkillItem {
   label: string
   value: string
   desc: string
@@ -74,9 +68,7 @@ export const siteConfig = {
 
   socials: {
     github: 'https://github.com/dvvb258/ChakraBlog',
-    email: '',
   },
 }
 
 export type SiteConfig = typeof siteConfig
-export const defaultSiteConfig = siteConfig

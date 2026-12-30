@@ -1,7 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import Badge from '@/components/ui/Badge'
 import { Article } from '@/types'
 import { isExternalUrl } from '@/lib/api'
 import { formatReadingTime } from '@/lib/reading'
@@ -72,8 +71,12 @@ export default function ArticleCard({ article }: ArticleCardProps) {
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-3 border-t border-theme-border/60">
             {tags.slice(0, 3).map((tag) => (
-              <Link key={tag} href={`/articles?tag=${encodeURIComponent(tag)}`}>
-                <Badge variant="slate">#{tag}</Badge>
+              <Link
+                key={tag}
+                href={`/articles?tag=${encodeURIComponent(tag)}`}
+                className="inline-flex items-center px-2 py-0.5 text-[11px] font-medium font-mono border rounded-md bg-theme-surface-hover/80 text-theme-muted border-theme-border/60 hover:border-theme-primary/50 hover:text-theme-primary transition-colors"
+              >
+                #{tag}
               </Link>
             ))}
           </div>

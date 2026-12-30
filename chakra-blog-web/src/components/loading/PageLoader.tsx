@@ -2,19 +2,19 @@
 
 import React from 'react'
 
-interface TacticalLoaderProps {
+interface PageLoaderProps {
   title?: string
   subtitle?: string
   mode?: 'full' | 'inline'
   className?: string
 }
 
-export default function TacticalLoader({
+export default function PageLoader({
   title = '加载中',
   subtitle = '正在读取内容...',
   mode = 'full',
   className = '',
-}: TacticalLoaderProps) {
+}: PageLoaderProps) {
   const isFull = mode === 'full'
 
   return (

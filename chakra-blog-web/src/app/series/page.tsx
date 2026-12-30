@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import { getSeriesList, isExternalUrl } from '@/lib/api'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/site-config'
 import { parsePositiveInt } from '@/lib/url-safety'
-import TacticalLoader from '@/components/loading/TacticalLoader'
+import PageLoader from '@/components/loading/PageLoader'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const SERIES_DESCRIPTION = '按体系梳理的系统性技术专题与深度实践指南。'
@@ -178,7 +178,7 @@ export default async function SeriesPage({
 
       <Suspense
         fallback={
-          <TacticalLoader
+          <PageLoader
             title="加载中"
             subtitle="正在获取专栏列表..."
             mode="inline"

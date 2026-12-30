@@ -20,15 +20,15 @@ import {
   resolveCoverImage,
   resolveSafeImageUrl,
 } from '@/lib/api'
-import TacticalLoader from '@/components/loading/TacticalLoader'
+import PageLoader from '@/components/loading/PageLoader'
 import BlogLogo from '@/components/layout/BlogLogo'
 import MarkdownRenderer from '@/components/articles/MarkdownRenderer'
 import TableOfContents from '@/components/articles/TableOfContents'
 import ArticleInteractions from '@/components/articles/ArticleInteractions'
 import ArticleNavigation from '@/components/articles/ArticleNavigation'
 import ReadingProgressBar from '@/components/ui/ReadingProgressBar'
-import { extractHeadings } from '@/lib/markdown'
-import { defaultSiteConfig } from '@/config/site'
+import { extractToc } from '@/lib/markdown'
+import { siteConfig } from '@/config/site'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig, toAbsoluteSiteUrl } from '@/lib/site-config'
 import { serializeJsonLd } from '@/lib/structuredData'
 
@@ -134,7 +134,7 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
     notFound()
   }
 
-  const tocItems = extractHeadings(article.content)
+  const tocItems = extractToc(article.content)
   const canonicalUrl = buildCanonicalUrl(config, `/articles/${article.id}`)
 
   const articleJsonLd = {
@@ -158,7 +158,7 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
       name: config.name,
       logo: {
         '@type': 'ImageObject',
-        url: toAbsoluteSiteUrl(config, resolveSafeImageUrl(config.avatar, defaultSiteConfig.avatar)),
+        url: toAbsoluteSiteUrl(config, resolveSafeImageUrl(config.avatar, siteConfig.avatar)),
       },
     },
   }
@@ -327,7 +327,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
         <Suspense
           fallback={
-            <TacticalLoader
+            <PageLoader
               title="加载中"
               subtitle="正在读取文章内容..."
               mode="inline"

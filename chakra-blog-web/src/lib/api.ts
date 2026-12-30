@@ -14,7 +14,7 @@ export { isExternalUrl, isValidUuid, resolveSafeImageUrl }
  * - Server (Node.js): calls the .NET API directly (container network or localhost:57060)
  * - Browser: always uses relative '/api' proxied by Next.js rewrites
  */
-export function getApiBaseUrl(): string {
+function getApiBaseUrl(): string {
   if (typeof window === 'undefined') {
     return process.env.INTERNAL_API_BASE_URL || 'http://localhost:57060/api'
   }
@@ -56,7 +56,6 @@ interface BackendArticleDto {
   categoryName: string
   seriesPublicId?: string | null
   author: string
-  coverColor: string
   coverUrl: string
   views: number
   createdAt: string
@@ -72,7 +71,6 @@ interface BackendCategoryDto {
   publicId: string
   name: string
   description: string
-  icon: string
   sort: number
   articleCount: number
 }
@@ -192,7 +190,6 @@ function mapSeriesSummary(item: BackendSeriesListItemDto): Series {
   return {
     id: item.publicId,
     title: item.name,
-    name: item.name,
     description: item.description,
     coverImage: resolveCoverImage(item.coverUrl),
     hasCover: Boolean(item.coverUrl?.trim()),
@@ -209,7 +206,6 @@ function mapSeriesDetail(item: BackendSeriesDetailDto): Series {
   return {
     id: item.publicId,
     title: item.name,
-    name: item.name,
     description: item.description,
     coverImage: resolveCoverImage(item.coverUrl),
     hasCover: Boolean(item.coverUrl?.trim()),
@@ -332,7 +328,6 @@ export async function getCategories(): Promise<Category[]> {
   return data.map((c) => ({
     key: c.publicId,
     label: c.name,
-    icon: c.icon || 'Sparkles',
     count: c.articleCount ?? 0,
   }))
 }
@@ -346,20 +341,12 @@ async function fetchAllPages<T>(loadPage: (page: number) => Promise<{ items: T[]
   }
 }
 
-export async function getAllArticleIds(): Promise<string[]> {
-  return (await getAllArticlesForSitemap()).map((a) => a.id)
-}
-
 export async function getAllArticlesForSitemap(): Promise<{ id: string; updatedAt: string }[]> {
   const items = await fetchAllPages((page) => getArticles({ page, pageSize: 100 }))
   return items.map((article) => ({
     id: article.id,
     updatedAt: article.updatedAt || article.publishedAt || article.createdAt,
   }))
-}
-
-export async function getAllSeriesIds(): Promise<string[]> {
-  return (await getAllSeriesForSitemap()).map((s) => s.id)
 }
 
 export async function getAllSeriesForSitemap(): Promise<{ id: string; updatedAt: string }[]> {

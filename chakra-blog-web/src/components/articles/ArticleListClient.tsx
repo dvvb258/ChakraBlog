@@ -4,7 +4,6 @@ import React, { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import ArticleCard from '@/components/articles/ArticleCard'
 import { Search, X, ChevronLeft, ChevronRight, FileQuestion } from 'lucide-react'
-import { CATEGORIES } from '@/config/site'
 import { Article, Category } from '@/types'
 
 interface ArticleListClientProps {
@@ -18,7 +17,6 @@ interface ArticleListClientProps {
   currentKeyword: string
   currentSortBy?: 'latest' | 'views'
   categories?: Category[]
-  categoryCounts?: Record<string, number>
 }
 
 type SortOption = 'latest' | 'views'
@@ -33,8 +31,7 @@ export default function ArticleListClient({
   currentTag = '',
   currentKeyword = '',
   currentSortBy = 'latest',
-  categories,
-  categoryCounts = {},
+  categories = [],
 }: ArticleListClientProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -42,9 +39,10 @@ export default function ArticleListClient({
   const [sortBy, setSortBy] = useState<SortOption>(currentSortBy)
   const resolvedAllCount = allArticlesCount ?? total
 
-  const categoryList: Category[] = categories && categories.length > 0
-    ? [{ key: 'all', label: '全部文章', icon: 'Sparkles', count: resolvedAllCount }, ...categories.filter(c => c.key !== 'all')]
-    : CATEGORIES
+  const categoryList: Category[] = [
+    { key: 'all', label: '全部文章', count: resolvedAllCount },
+    ...categories.filter((c) => c.key !== 'all'),
+  ]
 
   // Sync local inputs when URL search params change externally.
   useEffect(() => {
@@ -131,7 +129,7 @@ export default function ArticleListClient({
           <div className="flex flex-wrap items-center gap-1.5">
             {categoryList.map((cat) => {
               const isCurrentCat = (cat.key === 'all' && currentCategory === 'all') || currentCategory === cat.key
-              const count = cat.key === 'all' ? resolvedAllCount : (cat.count ?? categoryCounts[cat.key] ?? 0)
+              const count = cat.key === 'all' ? resolvedAllCount : cat.count
               return (
                 <button
                   key={cat.key}

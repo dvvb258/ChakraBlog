@@ -41,7 +41,7 @@ export function isExternalUrl(url?: string | null): boolean {
 /**
  * Validates that an image URL is either a safe site-relative path or an HTTP(S) URL.
  */
-export function isSafeImageUrl(url?: string | null): url is string {
+function isSafeImageUrl(url?: string | null): url is string {
   if (typeof url !== 'string') return false
   const trimmed = url.trim()
   if (!trimmed) return false
@@ -93,16 +93,4 @@ export function resolveSafeExternalUrl(url?: string | null, fallback = ''): stri
   }
 
   return ''
-}
-
-/**
- * Sanitizes an email address string.
- */
-export function sanitizeEmailAddress(email?: string | null): string {
-  if (typeof email !== 'string') return ''
-  const stripped = email.trim().replace(/^mailto:/i, '').trim()
-  if (!stripped || stripped.length > 254 || /[\s:<>]/.test(stripped) || !stripped.includes('@')) {
-    return ''
-  }
-  return stripped
 }

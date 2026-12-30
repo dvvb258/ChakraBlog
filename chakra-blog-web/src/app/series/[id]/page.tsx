@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getSeriesById, isExternalUrl, isValidUuid } from '@/lib/api'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/site-config'
-import TacticalLoader from '@/components/loading/TacticalLoader'
+import PageLoader from '@/components/loading/PageLoader'
 import { ArrowRight, ArrowLeft, ChevronRight } from 'lucide-react'
 
 interface PageProps {
@@ -146,7 +146,7 @@ export default async function SeriesDetailPage({ params }: PageProps) {
 
       <Suspense
         fallback={
-          <TacticalLoader
+          <PageLoader
             title="加载中"
             subtitle="正在读取专栏内容..."
             mode="inline"

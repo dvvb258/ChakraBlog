@@ -4,7 +4,7 @@ import { getArticles, getCategories, isValidUuid } from '@/lib/api'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/site-config'
 import { parsePositiveInt } from '@/lib/url-safety'
 import ArticleListClient from '@/components/articles/ArticleListClient'
-import TacticalLoader from '@/components/loading/TacticalLoader'
+import PageLoader from '@/components/loading/PageLoader'
 
 const ARTICLES_DESCRIPTION = '浏览关于 .NET、架构设计、云原生与AI Agent的全部技术文章与思考。'
 
@@ -108,7 +108,7 @@ export default function ArticlesPage({ searchParams }: ArticlesPageProps) {
 
       <Suspense
         fallback={
-          <TacticalLoader
+          <PageLoader
             mode="inline"
             title="加载中"
             subtitle="正在获取文章列表..."
