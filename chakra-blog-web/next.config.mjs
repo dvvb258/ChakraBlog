@@ -1,3 +1,8 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
 /** @type {import('next').NextConfig} */
 // 可选：通过 NEXT_PUBLIC_IMAGE_DOMAINS="cdn.example.com,oss.example.com" 显式开放需要经过 /_next/image 压缩的外链域名；
 // 未配置时默认不开放泛域名代理（所有外链 <Image> 均已使用 unoptimized 直连渲染，避免 /_next/image 成为 SSRF 与图片压缩放大入口）。
@@ -34,6 +39,18 @@ const nextConfig = {
         destination: `${apiHostBase}/uploads/:path*`,
       },
     ]
+  },
+  webpack(config) {
+    config.module.rules.push({
+      test: /lxgw-wenkai-screen-webfont[\\/]+lxgwwenkaiscreen\.css$/,
+      enforce: 'pre',
+      use: [
+        {
+          loader: path.resolve(__dirname, 'wenkai-optional-loader.cjs'),
+        },
+      ],
+    })
+    return config
   },
 }
 

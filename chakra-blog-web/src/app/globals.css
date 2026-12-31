@@ -4,8 +4,9 @@
 
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  /* Self-hosted WenKai first so Windows DirectWrite does not swallow CJK via Segoe UI font linking. */
-  --font-editorial: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "PingFang SC", "Microsoft YaHei", serif;
+  /* Self-hosted WenKai first so Windows DirectWrite does not swallow CJK via Segoe UI font linking;
+     keep KaiTi before sans fallbacks so Windows falls back to a Kai face under font-display: optional. */
+  --font-editorial: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif;
 
   /* Light mode: warm paper palette matching naruto.webp (#f6f4f0) */
   --theme-primary: 194 75 28;           /* persimmon (#c24b1c) */
