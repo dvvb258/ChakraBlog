@@ -1,8 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { Article } from '@/types'
-import { isExternalUrl } from '@/lib/api'
 import { formatReadingTime } from '@/lib/reading'
 
 interface ArticleCardProps {
@@ -14,8 +12,6 @@ export default function ArticleCard({ article }: ArticleCardProps) {
     id,
     title,
     summary,
-    coverImage,
-    hasCover,
     categoryName,
     tags = [],
     readingTime,
@@ -27,22 +23,6 @@ export default function ArticleCard({ article }: ArticleCardProps) {
 
   return (
     <article className="group flex flex-col bg-theme-surface rounded-lg border border-theme-border/80 hover:border-theme-primary/50 transition-colors overflow-hidden">
-      {hasCover && (
-        <Link
-          href={`/articles/${id}`}
-          className="relative block w-full h-44 overflow-hidden bg-theme-surface-hover"
-        >
-          <Image
-            src={coverImage}
-            alt={title}
-            fill
-            unoptimized={isExternalUrl(coverImage)}
-            className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        </Link>
-      )}
-
       <div className="flex-1 p-5 flex flex-col justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-theme-muted">

@@ -3,8 +3,6 @@ export interface Article {
   title: string
   summary: string
   content: string
-  coverImage: string
-  hasCover: boolean
   category: string
   categoryName: string
   tags: string[]

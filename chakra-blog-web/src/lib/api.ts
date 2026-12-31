@@ -56,7 +56,6 @@ interface BackendArticleDto {
   categoryName: string
   seriesPublicId?: string | null
   author: string
-  coverUrl: string
   views: number
   createdAt: string
   updatedAt: string
@@ -70,8 +69,6 @@ interface BackendNeighborItemDto {
 interface BackendCategoryDto {
   publicId: string
   name: string
-  description: string
-  sort: number
   articleCount: number
 }
 
@@ -170,8 +167,6 @@ function mapArticle(item: BackendArticleDto): Article {
     title: item.title,
     summary: item.summary || (item.content ? `${item.content.slice(0, 120)}...` : ''),
     content: item.content ?? '',
-    coverImage: resolveCoverImage(item.coverUrl),
-    hasCover: Boolean(item.coverUrl?.trim()),
     category: item.categoryPublicId,
     categoryName: item.categoryName,
     tags: item.tags ?? [],

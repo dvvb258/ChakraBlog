@@ -1,10 +1,9 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import HeroSection from '@/components/home/HeroSection'
-import { getArticles, getCategories, getSeriesList, isExternalUrl } from '@/lib/api'
+import { getArticles, getCategories, getSeriesList } from '@/lib/api'
 import { buildCanonicalUrl, buildSiteAlternates, getSiteConfig } from '@/lib/site-config'
 import { formatReadingTime } from '@/lib/reading'
 import { serializeJsonLd } from '@/lib/structuredData'
@@ -89,8 +88,8 @@ export default async function HomePage() {
 
         {featuredArticle ? (
           <div>
-            <article className="group py-8 border-b border-theme-border/80 flex flex-col md:flex-row gap-7 items-start">
-              <div className="flex-1 min-w-0 space-y-3 order-2 md:order-1">
+            <article className="group py-8 border-b border-theme-border/80">
+              <div className="min-w-0 space-y-3">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-theme-muted">
                   <span className="text-theme-primary font-semibold">最新</span>
                   {featuredArticle.categoryName && (
@@ -135,24 +134,6 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </div>
-
-              {featuredArticle.hasCover && (
-                <Link
-                  href={`/articles/${featuredArticle.id}`}
-                  className="relative w-full md:w-72 aspect-[16/10] shrink-0 rounded-lg overflow-hidden bg-theme-surface-hover order-1 md:order-2"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                >
-                  <Image
-                    src={featuredArticle.coverImage}
-                    alt={featuredArticle.title}
-                    fill
-                    unoptimized={isExternalUrl(featuredArticle.coverImage)}
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    sizes="(max-width: 768px) 100vw, 288px"
-                  />
-                </Link>
-              )}
             </article>
 
             {restArticles.length > 0 && (

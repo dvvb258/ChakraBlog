@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {
@@ -15,9 +14,7 @@ import {
   getArticleById,
   getArticleNeighbors,
   getArticles,
-  isExternalUrl,
   isValidUuid,
-  resolveCoverImage,
   resolveSafeImageUrl,
 } from '@/lib/api'
 import PageLoader from '@/components/loading/PageLoader'
@@ -64,7 +61,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         url: canonicalUrl,
         publishedTime: article.publishedAt || article.createdAt,
         authors: [article.author || config.name],
-        images: [{ url: toAbsoluteSiteUrl(config, resolveCoverImage(article.coverImage)) }],
+        images: [{ url: toAbsoluteSiteUrl(config, config.defaultCover) }],
       },
     }
   } catch {
@@ -92,18 +89,6 @@ async function ArticleRecommendationsAsync({ id }: { id: string }) {
               href={`/articles/${item.id}`}
               className="group flex gap-4 p-4 bg-theme-surface rounded-lg border border-theme-border/80 hover:border-theme-primary/50 transition-colors"
             >
-              {item.hasCover && (
-                <div className="relative w-24 h-16 rounded-md overflow-hidden bg-theme-surface-hover flex-shrink-0">
-                  <Image
-                    src={resolveCoverImage(item.coverImage)}
-                    alt={item.title}
-                    fill
-                    unoptimized={isExternalUrl(resolveCoverImage(item.coverImage))}
-                    className="object-cover"
-                    sizes="96px"
-                  />
-                </div>
-              )}
               <div className="flex-1 flex flex-col justify-between min-w-0 gap-1.5">
                 <h4 className="font-editorial text-sm font-semibold text-theme-text group-hover:text-theme-primary transition-colors line-clamp-2 leading-snug">
                   {item.title}
@@ -147,7 +132,7 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
       '@type': 'WebPage',
       '@id': canonicalUrl,
     },
-    image: toAbsoluteSiteUrl(config, resolveCoverImage(article.coverImage)),
+    image: toAbsoluteSiteUrl(config, config.defaultCover),
     datePublished: article.publishedAt || article.createdAt,
     author: {
       '@type': 'Person',
@@ -171,79 +156,36 @@ async function ArticleMainContentAsync({ id }: { id: string }) {
       />
       <div className={tocItems.length > 0 ? 'flex flex-col xl:flex-row xl:items-start gap-8' : ''}>
         <article className="w-full min-w-0 flex-1 bg-theme-surface rounded-lg border border-theme-border/80 overflow-hidden">
-          {article.hasCover ? (
-            <div className="relative w-full h-64 sm:h-80 md:h-96 bg-theme-surface-hover">
-              <Image
-                src={resolveCoverImage(article.coverImage)}
-                alt={article.title}
-                fill
-                priority
-                unoptimized={isExternalUrl(resolveCoverImage(article.coverImage))}
-                className="object-cover object-center"
-                sizes="(max-width: 1200px) 100vw, 1024px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 text-white">
-                <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <Link
-                    href={`/articles?category=${article.category}`}
-                    className="px-2 py-0.5 bg-theme-primary text-theme-primary-ink hover:bg-theme-primary-hover text-xs font-mono font-medium rounded-md transition-colors"
-                  >
-                    {article.categoryName}
-                  </Link>
-                  {article.tags?.map((tag, idx) => (
-                    <Link
-                      key={idx}
-                      href={`/articles?tag=${encodeURIComponent(tag)}`}
-                      className="px-2 py-0.5 bg-black/40 hover:bg-theme-primary text-white/90 hover:text-theme-primary-ink text-xs font-mono rounded-md transition-colors"
-                    >
-                      #{tag}
-                    </Link>
-                  ))}
-                </div>
-                <h1 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-tight">
-                  {article.title}
-                </h1>
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/85 font-mono">
-                  <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5 opacity-80" />{article.createdAt}</span>
-                  <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 opacity-80" />{article.readTime}</span>
-                  <span className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5 opacity-80" />{article.views} 浏览</span>
-                  <span className="inline-flex items-center gap-1"><User className="w-3.5 h-3.5 opacity-80" />{article.author}</span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <header className="px-6 sm:px-10 md:px-12 pt-8 sm:pt-10 pb-6 border-b border-theme-border/60 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
+          <header className="px-6 sm:px-10 md:px-12 pt-8 sm:pt-10 pb-6 border-b border-theme-border/60 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/articles?category=${article.category}`}
+                className="px-2 py-0.5 bg-theme-primary/10 text-theme-primary hover:bg-theme-primary/15 text-xs font-mono font-medium rounded-md transition-colors"
+              >
+                {article.categoryName}
+              </Link>
+              {article.tags?.map((tag) => (
                 <Link
-                  href={`/articles?category=${article.category}`}
-                  className="px-2 py-0.5 bg-theme-primary/10 text-theme-primary hover:bg-theme-primary/15 text-xs font-mono font-medium rounded-md transition-colors"
+                  key={tag}
+                  href={`/articles?tag=${encodeURIComponent(tag)}`}
+                  className="text-xs font-mono text-theme-muted hover:text-theme-primary transition-colors"
                 >
-                  {article.categoryName}
+                  #{tag}
                 </Link>
-                {article.tags?.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={`/articles?tag=${encodeURIComponent(tag)}`}
-                    className="text-xs font-mono text-theme-muted hover:text-theme-primary transition-colors"
-                  >
-                    #{tag}
-                  </Link>
-                ))}
-              </div>
+              ))}
+            </div>
 
-              <h1 className="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-theme-text leading-tight">
-                {article.title}
-              </h1>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-theme-text leading-tight">
+              {article.title}
+            </h1>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-theme-muted font-mono">
-                <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-theme-primary" />{article.createdAt}</span>
-                <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-theme-primary" />{article.readTime}</span>
-                <span className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{article.views} 浏览</span>
-                <span className="inline-flex items-center gap-1"><User className="w-3.5 h-3.5" />{article.author}</span>
-              </div>
-            </header>
-          )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-theme-muted font-mono">
+              <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-theme-primary" />{article.createdAt}</span>
+              <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-theme-primary" />{article.readTime}</span>
+              <span className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{article.views} 浏览</span>
+              <span className="inline-flex items-center gap-1"><User className="w-3.5 h-3.5" />{article.author}</span>
+            </div>
+          </header>
 
           <div className="p-6 sm:p-10 md:p-12">
             {article.summary && (
