@@ -28,12 +28,7 @@ public sealed class AISettings
     public string Key { get; set; } = string.Empty;
 
     /// <summary>RSS feed URLs to monitor for new source articles.</summary>
-    public List<string> RssSources { get; set; } =
-    [
-        "https://devblogs.microsoft.com/dotnet/feed/",
-        "https://devblogs.microsoft.com/aspnet/feed/",
-        "https://devblogs.microsoft.com/agent-framework/feed/",
-    ];
+    public List<string> RssSources { get; set; } = [];
 
     /// <summary>Checks whether credentials and endpoint are configured cleanly (ignoring placeholders).</summary>
     public bool IsConfigured =>
