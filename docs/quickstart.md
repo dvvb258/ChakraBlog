@@ -80,7 +80,8 @@ dotnet run --project chakra-api/src/Host/Chakra.ApiHost --urls http://localhost:
 - Readiness check: `http://localhost:57060/health/ready`
 - OpenAPI JSON: `http://localhost:57060/openapi/v1.json`
 - Scalar API Reference: `http://localhost:57060/scalar/v1`
-- Public Blog APIs: `/api/blog/articles`, `/api/blog/categories`, `/api/blog/series`, `/api/blog/tags`, `/api/blog/stats/visits`
+- Public Blog APIs: `/api/blog/articles`, `/api/blog/categories`, `/api/blog/series`, `/api/blog/stats/visits`
+- Admin Blog APIs: `/api/admin/blog/articles`, `/api/admin/blog/categories`, `/api/admin/blog/series`
 
 ### 3.4 Optional AI Auto-Generation (Local Testing)
 
