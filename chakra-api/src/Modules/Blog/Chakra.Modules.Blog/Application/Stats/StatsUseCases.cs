@@ -4,7 +4,6 @@ using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.Modules.Blog.Domain.Constants;
 using Chakra.Modules.Blog.Domain.Entities;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 
 namespace Chakra.Modules.Blog.Application.Stats;
@@ -89,7 +88,6 @@ public sealed class IncrementArticleViewHandler(IDbConnectionFactory connectionF
             SET views = views + 1
             WHERE public_id = @publicId
               AND is_del = false
-              AND status = @publishedStatus
             RETURNING views;
             """;
 
@@ -99,7 +97,7 @@ public sealed class IncrementArticleViewHandler(IDbConnectionFactory connectionF
         var views = await connection.ExecuteScalarAsync<long?>(
             new CommandDefinition(
                 sql,
-                new { publicId = request.PublicId, publishedStatus = (int)ArticleStatus.Published },
+                new { publicId = request.PublicId },
                 cancellationToken: cancellationToken));
 
         return views is null

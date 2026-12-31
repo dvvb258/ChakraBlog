@@ -3,7 +3,6 @@ using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Pagination;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.BuildingBlocks.Infrastructure.Data;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 using FluentValidation;
 
@@ -76,7 +75,6 @@ public sealed class GetSeriesListHandler(IDbConnectionFactory connectionFactory)
     {
         var offset = (long)(request.PageIndex - 1) * request.PageSize;
         var parameters = new DynamicParameters();
-        parameters.Add("publishedStatus", (int)ArticleStatus.Published);
 
         var conditions = new List<string> { "s.is_del = false" };
         if (!string.IsNullOrWhiteSpace(request.Keyword))
@@ -108,7 +106,6 @@ public sealed class GetSeriesListHandler(IDbConnectionFactory connectionFactory)
             LEFT JOIN blog.articles a
                 ON a.series_id = s.id
                AND a.is_del = false
-               AND a.status = @publishedStatus
             {whereClause}
             GROUP BY s.id, s.public_id, s.name, s.description, s.cover_url, s.theme, s.author, s.created_at, s.updated_at
             ORDER BY s.updated_at DESC, s.id DESC

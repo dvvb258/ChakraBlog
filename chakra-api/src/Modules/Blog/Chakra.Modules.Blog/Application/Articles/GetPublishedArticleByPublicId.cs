@@ -2,7 +2,6 @@ using Chakra.BuildingBlocks.Core.Abstractions;
 using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.Modules.Blog.Domain.Constants;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 
 namespace Chakra.Modules.Blog.Application.Articles;
@@ -35,8 +34,6 @@ public sealed class GetPublishedArticleByPublicIdHandler(IDbConnectionFactory co
                 c.name AS category_name,
                 s.public_id AS series_public_id,
                 a.author,
-                a.cover_color,
-                a.cover_url,
                 a.views,
                 a.created_at,
                 a.updated_at
@@ -45,7 +42,6 @@ public sealed class GetPublishedArticleByPublicIdHandler(IDbConnectionFactory co
             LEFT JOIN blog.series s ON s.id = a.series_id AND s.is_del = false
             WHERE a.public_id = @publicId
               AND a.is_del = false
-              AND a.status = @publishedStatus
             LIMIT 1;
             """;
 
@@ -55,7 +51,7 @@ public sealed class GetPublishedArticleByPublicIdHandler(IDbConnectionFactory co
         var article = await connection.QuerySingleOrDefaultAsync<ArticleDto>(
             new CommandDefinition(
                 sql,
-                new { publicId = request.PublicId, publishedStatus = (int)ArticleStatus.Published },
+                new { publicId = request.PublicId },
                 cancellationToken: cancellationToken));
 
         return article is null

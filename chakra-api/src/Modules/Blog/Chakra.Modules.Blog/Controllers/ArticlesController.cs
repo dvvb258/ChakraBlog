@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Chakra.Modules.Blog.Controllers;
 
 /// <summary>
-/// Public read endpoints for published blog articles and tags.
+/// Public read endpoints for blog articles.
 /// </summary>
 [AllowAnonymous]
 [Route("api/blog")]
@@ -46,11 +46,4 @@ public sealed class ArticlesController(ISender sender) : BaseApiController
         [FromRoute] Guid publicId,
         CancellationToken cancellationToken = default)
         => FromResult(await sender.Send(new GetArticleNeighborsQuery(publicId), cancellationToken));
-
-    /// <summary>
-    /// Lists all tags with published article counts.
-    /// </summary>
-    [HttpGet("tags")]
-    public async Task<IActionResult> GetTags(CancellationToken cancellationToken = default)
-        => FromResult(await sender.Send(new GetTagsQuery(), cancellationToken));
 }

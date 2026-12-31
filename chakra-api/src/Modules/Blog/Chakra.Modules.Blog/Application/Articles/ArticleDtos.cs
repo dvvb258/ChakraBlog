@@ -32,12 +32,6 @@ public sealed record ArticleListItemDto
     /// <summary>Display author name.</summary>
     public string Author { get; init; } = string.Empty;
 
-    /// <summary>Optional fallback cover color.</summary>
-    public string CoverColor { get; init; } = string.Empty;
-
-    /// <summary>Optional cover image URL.</summary>
-    public string CoverUrl { get; init; } = string.Empty;
-
     /// <summary>View count.</summary>
     public long Views { get; init; }
 
@@ -83,12 +77,6 @@ public sealed record ArticleDto
     /// <summary>Display author name.</summary>
     public string Author { get; init; } = string.Empty;
 
-    /// <summary>Optional fallback cover color.</summary>
-    public string CoverColor { get; init; } = string.Empty;
-
-    /// <summary>Optional cover image URL.</summary>
-    public string CoverUrl { get; init; } = string.Empty;
-
     /// <summary>View count.</summary>
     public long Views { get; init; }
 
@@ -112,11 +100,6 @@ public sealed record ArticleNeighborItemDto
 }
 
 /// <summary>
-/// Previous and next published articles around a given article.
+/// Previous and next articles around a given article.
 /// </summary>
 public sealed record ArticleNeighborsDto(ArticleNeighborItemDto? Prev, ArticleNeighborItemDto? Next);
-
-/// <summary>
-/// Tag name with published article count.
-/// </summary>
-public sealed record TagItemDto(string Name, long Count);

@@ -1,13 +1,12 @@
 using Chakra.BuildingBlocks.Core.Abstractions;
 using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Results;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 
 namespace Chakra.Modules.Blog.Application.Categories;
 
 /// <summary>
-/// Public category DTO with published article count.
+/// Public category DTO with active article count.
 /// </summary>
 public sealed record CategoryDto
 {
@@ -17,16 +16,10 @@ public sealed record CategoryDto
     /// <summary>Category display name.</summary>
     public string Name { get; init; } = string.Empty;
 
-    /// <summary>Optional description.</summary>
-    public string Description { get; init; } = string.Empty;
-
-    /// <summary>Icon token.</summary>
-    public string Icon { get; init; } = string.Empty;
-
     /// <summary>Ascending sort order.</summary>
     public int Sort { get; init; }
 
-    /// <summary>Number of published articles in this category.</summary>
+    /// <summary>Number of active articles in this category.</summary>
     public long ArticleCount { get; init; }
 }
 
@@ -50,17 +43,14 @@ public sealed class GetCategoriesHandler(IDbConnectionFactory connectionFactory)
             SELECT
                 c.public_id,
                 c.name,
-                c.description,
-                c.icon,
                 c.sort,
                 COUNT(a.id) AS article_count
             FROM blog.categories c
             LEFT JOIN blog.articles a
                 ON a.category_id = c.id
                AND a.is_del = false
-               AND a.status = @publishedStatus
             WHERE c.is_del = false
-            GROUP BY c.id, c.public_id, c.name, c.description, c.icon, c.sort
+            GROUP BY c.id, c.public_id, c.name, c.sort
             ORDER BY c.sort ASC, c.id ASC;
             """;
 
@@ -68,10 +58,7 @@ public sealed class GetCategoriesHandler(IDbConnectionFactory connectionFactory)
         await connection.OpenAsync(cancellationToken);
 
         var items = (await connection.QueryAsync<CategoryDto>(
-            new CommandDefinition(
-                sql,
-                new { publishedStatus = (int)ArticleStatus.Published },
-                cancellationToken: cancellationToken)))
+            new CommandDefinition(sql, cancellationToken: cancellationToken)))
             .ToList();
 
         return Result.Success<IReadOnlyList<CategoryDto>>(items);

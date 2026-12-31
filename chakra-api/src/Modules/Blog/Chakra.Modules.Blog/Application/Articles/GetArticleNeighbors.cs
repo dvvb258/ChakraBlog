@@ -2,7 +2,6 @@ using Chakra.BuildingBlocks.Core.Abstractions;
 using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.Modules.Blog.Domain.Constants;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 
 namespace Chakra.Modules.Blog.Application.Articles;
@@ -28,7 +27,6 @@ public sealed class GetArticleNeighborsHandler(IDbConnectionFactory connectionFa
             FROM blog.articles
             WHERE public_id = @publicId
               AND is_del = false
-              AND status = @publishedStatus
             LIMIT 1;
             """;
 
@@ -38,7 +36,7 @@ public sealed class GetArticleNeighborsHandler(IDbConnectionFactory connectionFa
         var current = await connection.QuerySingleOrDefaultAsync<CurrentArticleRow>(
             new CommandDefinition(
                 currentSql,
-                new { publicId = request.PublicId, publishedStatus = (int)ArticleStatus.Published },
+                new { publicId = request.PublicId },
                 cancellationToken: cancellationToken));
 
         if (current is null)
@@ -50,7 +48,6 @@ public sealed class GetArticleNeighborsHandler(IDbConnectionFactory connectionFa
             SELECT public_id, title
             FROM blog.articles
             WHERE is_del = false
-              AND status = @publishedStatus
               AND (created_at > @createdAt OR (created_at = @createdAt AND id > @id))
             ORDER BY created_at ASC, id ASC
             LIMIT 1;
@@ -58,7 +55,6 @@ public sealed class GetArticleNeighborsHandler(IDbConnectionFactory connectionFa
             SELECT public_id, title
             FROM blog.articles
             WHERE is_del = false
-              AND status = @publishedStatus
               AND (created_at < @createdAt OR (created_at = @createdAt AND id < @id))
             ORDER BY created_at DESC, id DESC
             LIMIT 1;
@@ -71,7 +67,6 @@ public sealed class GetArticleNeighborsHandler(IDbConnectionFactory connectionFa
                 {
                     id = current.Id,
                     createdAt = current.CreatedAt,
-                    publishedStatus = (int)ArticleStatus.Published,
                 },
                 cancellationToken: cancellationToken));
 

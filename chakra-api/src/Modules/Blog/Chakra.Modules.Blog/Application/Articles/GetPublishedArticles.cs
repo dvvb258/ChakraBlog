@@ -3,7 +3,6 @@ using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Pagination;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.BuildingBlocks.Infrastructure.Data;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 using FluentValidation;
 
@@ -46,12 +45,10 @@ public sealed class GetPublishedArticlesHandler(IDbConnectionFactory connectionF
     {
         var offset = (long)(request.PageIndex - 1) * request.PageSize;
         var parameters = new DynamicParameters();
-        parameters.Add("publishedStatus", (int)ArticleStatus.Published);
 
         var conditions = new List<string>
         {
             "a.is_del = false",
-            "a.status = @publishedStatus",
         };
 
         if (!string.IsNullOrWhiteSpace(request.Keyword))
@@ -98,8 +95,6 @@ public sealed class GetPublishedArticlesHandler(IDbConnectionFactory connectionF
                 c.name AS category_name,
                 s.public_id AS series_public_id,
                 a.author,
-                a.cover_color,
-                a.cover_url,
                 a.views,
                 a.created_at,
                 a.updated_at

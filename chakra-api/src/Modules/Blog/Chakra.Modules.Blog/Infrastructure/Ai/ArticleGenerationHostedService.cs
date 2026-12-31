@@ -84,13 +84,13 @@ public sealed class ArticleGenerationHostedService(
 
             var utcNow = timeProvider.GetUtcNow();
             var dayStartUtc = new DateTimeOffset(utcNow.UtcDateTime.Date, TimeSpan.Zero);
+            // Count both active and soft-deleted AI articles so deleting today's article does not free up quota.
             var todayCount = await lockConnection.ExecuteScalarAsync<long>(
                 new CommandDefinition(
                     """
                     SELECT COUNT(1)
                     FROM blog.articles
-                    WHERE is_del = false
-                      AND source_link IS NOT NULL
+                    WHERE source_link IS NOT NULL
                       AND created_at >= @dayStartUtc;
                     """,
                     new { dayStartUtc },

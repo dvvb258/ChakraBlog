@@ -3,7 +3,6 @@ using Chakra.BuildingBlocks.Core.Application.CQRS;
 using Chakra.BuildingBlocks.Core.Application.Results;
 using Chakra.Modules.Blog.Application.Articles;
 using Chakra.Modules.Blog.Domain.Constants;
-using Chakra.Modules.Blog.Domain.Enums;
 using Dapper;
 
 namespace Chakra.Modules.Blog.Application.Series;
@@ -86,8 +85,6 @@ public sealed class GetSeriesByPublicIdHandler(IDbConnectionFactory connectionFa
                 c.name AS category_name,
                 @seriesPublicId AS series_public_id,
                 a.author,
-                a.cover_color,
-                a.cover_url,
                 a.views,
                 a.created_at,
                 a.updated_at
@@ -95,7 +92,6 @@ public sealed class GetSeriesByPublicIdHandler(IDbConnectionFactory connectionFa
             INNER JOIN blog.categories c ON c.id = a.category_id AND c.is_del = false
             WHERE a.series_id = @seriesId
               AND a.is_del = false
-              AND a.status = @publishedStatus
             ORDER BY a.created_at ASC, a.id ASC;
             """;
 
@@ -106,7 +102,6 @@ public sealed class GetSeriesByPublicIdHandler(IDbConnectionFactory connectionFa
                 {
                     seriesId = series.Id,
                     seriesPublicId = series.PublicId,
-                    publishedStatus = (int)ArticleStatus.Published,
                 },
                 cancellationToken: cancellationToken)))
             .ToList();

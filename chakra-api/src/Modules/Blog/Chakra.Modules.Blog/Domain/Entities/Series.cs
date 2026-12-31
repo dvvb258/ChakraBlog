@@ -19,7 +19,7 @@ public sealed class Series : AuditableEntity
     /// <summary>Cover image URL.</summary>
     public string CoverUrl { get; private set; } = string.Empty;
 
-    /// <summary>Optional theme token.</summary>
+    /// <summary>Optional hex theme color token.</summary>
     public string Theme { get; private set; } = string.Empty;
 
     /// <summary>Author display name.</summary>
@@ -32,10 +32,10 @@ public sealed class Series : AuditableEntity
     /// <summary>Creates a new series with a generated UUIDv7 public identifier.</summary>
     public static Series Create(
         string name,
-        string description,
-        string coverUrl,
-        string theme,
-        string author,
+        string? description,
+        string? coverUrl,
+        string? theme,
+        string? author,
         DateTimeOffset utcNow,
         long? actorId = null)
     {
@@ -43,12 +43,27 @@ public sealed class Series : AuditableEntity
         {
             PublicId = Guid.CreateVersion7(utcNow),
             Name = name.Trim(),
-            Description = description.Trim(),
-            CoverUrl = coverUrl.Trim(),
-            Theme = theme.Trim(),
-            Author = author.Trim(),
+            Description = (description ?? string.Empty).Trim(),
+            CoverUrl = (coverUrl ?? string.Empty).Trim(),
+            Theme = (theme ?? string.Empty).Trim(),
+            Author = (author ?? string.Empty).Trim(),
         };
         entity.StampCreated(utcNow, actorId);
         return entity;
+    }
+
+    /// <summary>Updates mutable series fields.</summary>
+    public void Update(
+        string name,
+        string? description,
+        string? coverUrl,
+        string? theme,
+        string? author)
+    {
+        Name = name.Trim();
+        Description = (description ?? string.Empty).Trim();
+        CoverUrl = (coverUrl ?? string.Empty).Trim();
+        Theme = (theme ?? string.Empty).Trim();
+        Author = (author ?? string.Empty).Trim();
     }
 }

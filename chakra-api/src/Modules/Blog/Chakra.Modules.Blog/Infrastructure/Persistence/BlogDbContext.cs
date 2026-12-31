@@ -32,8 +32,6 @@ public sealed class BlogDbContext(DbContextOptions<BlogDbContext> options)
         {
             b.ToTable("categories");
             b.Property(x => x.Name).HasMaxLength(50);
-            b.Property(x => x.Description).HasMaxLength(200);
-            b.Property(x => x.Icon).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Series>(b =>
@@ -52,10 +50,7 @@ public sealed class BlogDbContext(DbContextOptions<BlogDbContext> options)
             b.Property(x => x.Title).HasMaxLength(200);
             b.Property(x => x.Summary).HasMaxLength(500);
             b.Property(x => x.Author).HasMaxLength(100);
-            b.Property(x => x.CoverColor).HasMaxLength(50);
-            b.Property(x => x.CoverUrl).HasMaxLength(500);
             b.Property(x => x.SourceLink).HasMaxLength(500);
-            b.Property(x => x.Status).HasConversion<int>();
         });
 
         modelBuilder.Entity<SystemStat>(b =>

@@ -7,7 +7,6 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using Chakra.BuildingBlocks.Core.Abstractions;
 using Chakra.Modules.Blog.Domain.Entities;
-using Chakra.Modules.Blog.Domain.Enums;
 using Chakra.Modules.Blog.Infrastructure.Persistence;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +32,6 @@ public sealed partial class ArticleGenerationService(
 {
     private const int MaxFetchBytes = 5 * 1024 * 1024;
     private const int MaxRedirects = 3;
-    private const string DefaultCoverColor = "linear-gradient(135deg, #6D28D9 0%, #818CF8 100%)";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -83,9 +81,10 @@ public sealed partial class ArticleGenerationService(
             await conn.OpenAsync(cancellationToken);
             foreach (var candidate in candidates)
             {
+                // Check all rows including soft-deleted ones so deleted AI articles are never re-imported.
                 var exists = await conn.ExecuteScalarAsync<bool>(
                     new CommandDefinition(
-                        "SELECT EXISTS (SELECT 1 FROM blog.articles WHERE source_link = @link AND is_del = false);",
+                        "SELECT EXISTS (SELECT 1 FROM blog.articles WHERE source_link = @link);",
                         new { link = Truncate(candidate.Link, 500) },
                         cancellationToken: cancellationToken));
 
@@ -125,8 +124,8 @@ public sealed partial class ArticleGenerationService(
             return false;
         }
 
-        var categories = await LoadOptionsAsync("blog.categories", "sort ASC, id ASC", cancellationToken);
-        var series = await LoadOptionsAsync("blog.series", "created_at ASC, id ASC", cancellationToken);
+        var categories = await LoadCategoriesAsync(cancellationToken);
+        var series = await LoadSeriesAsync(cancellationToken);
         var meta = await ExtractMetadataAsync(chatClient, generatedContent, categories, series, cancellationToken);
 
         var title = Truncate(
@@ -139,11 +138,8 @@ public sealed partial class ArticleGenerationService(
 
         var summary = !string.IsNullOrWhiteSpace(meta?.Summary)
             ? Truncate(meta.Summary.Trim(), 500)
-            : Truncate(generatedContent, 150);
-
-        var coverColor = !string.IsNullOrWhiteSpace(meta?.CoverColor) && meta.CoverColor.Trim().Length <= 50
-            ? meta.CoverColor.Trim()
-            : DefaultCoverColor;
+            : await GenerateSummaryWithClientAsync(chatClient, title, generatedContent, logger, cancellationToken)
+              ?? Truncate(title, 500);
 
         var categoryId = await ResolveCategoryIdAsync(categories, meta?.CategoryId, cancellationToken);
         long? seriesId = meta?.SeriesId.HasValue == true && series.Any(s => s.Id == meta.SeriesId.Value)
@@ -155,15 +151,12 @@ public sealed partial class ArticleGenerationService(
             title: title,
             content: generatedContent,
             summary: summary,
-            tags: meta?.Tags?.ToArray() ?? [],
+            tags: meta?.Tags,
             categoryId: categoryId,
             seriesId: seriesId,
             author: "AI生成",
-            coverColor: coverColor,
-            coverUrl: string.Empty,
             sourceLink: Truncate(selected.Link, 500),
-            createdByUserId: null,
-            status: ArticleStatus.Published,
+            actorId: null,
             utcNow: utcNow);
 
         try
@@ -180,13 +173,62 @@ public sealed partial class ArticleGenerationService(
         }
     }
 
-    private static IChatClient CreateChatClient(AISettings settings)
+    internal static IChatClient CreateChatClient(AISettings settings)
     {
         var openAi = new OpenAIClient(
             new ApiKeyCredential(settings.Key),
             new OpenAIClientOptions { Endpoint = new Uri(settings.Endpoint) });
 
         return openAi.GetChatClient(settings.ModelName).AsIChatClient();
+    }
+
+    internal static async Task<string?> GenerateSummaryAsync(
+        AISettings settings,
+        string? title,
+        string content,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var chatClient = CreateChatClient(settings);
+        return await GenerateSummaryWithClientAsync(chatClient, title, content, logger, cancellationToken);
+    }
+
+    private static async Task<string?> GenerateSummaryWithClientAsync(
+        IChatClient chatClient,
+        string? title,
+        string content,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var titleLine = string.IsNullOrWhiteSpace(title) ? string.Empty : $"标题：{title.Trim()}\n";
+        var prompt = $"""
+            请为以下技术博客文章撰写一段简明摘要。
+            要求：
+            - 输出纯中文文本，不要使用 Markdown 标题、列表、加粗、代码块或引号包裹
+            - 控制在 100～140 字以内，概括核心主题与价值
+            - 只返回摘要正文，不要附加任何前缀（如“摘要：”）
+
+            {titleLine}正文：
+            {Truncate(content, 6000)}
+            """;
+
+        try
+        {
+            var response = await chatClient.GetResponseAsync(
+                [
+                    new(ChatRole.System, "你是一个技术博客编辑助手，只返回简洁的纯文本中文摘要。"),
+                    new(ChatRole.User, prompt),
+                ],
+                cancellationToken: cancellationToken);
+
+            var cleaned = response.Text.Trim().Trim('"', '“', '”', '`');
+            return string.IsNullOrWhiteSpace(cleaned) ? null : Truncate(cleaned, 500);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to generate article summary via AI endpoint.");
+            return null;
+        }
     }
 
     private async Task<List<FeedItem>> FetchFeedItemsAsync(
@@ -295,7 +337,7 @@ public sealed partial class ArticleGenerationService(
         CancellationToken cancellationToken)
     {
         var categoriesText = categories.Count > 0
-            ? string.Join('\n', categories.Select(c => $"- 分类ID: {c.Id} | 名称: \"{c.Name}\" | 说明: {c.Description}"))
+            ? string.Join('\n', categories.Select(c => $"- 分类ID: {c.Id} | 名称: \"{c.Name}\""))
             : "- 暂无预设分类";
 
         var seriesText = series.Count > 0
@@ -309,8 +351,7 @@ public sealed partial class ArticleGenerationService(
               "tags": ["标签1", "标签2"],
               "summary": "100字以内的中文摘要",
               "categoryId": 1,
-              "seriesId": null,
-              "coverColor": "linear-gradient(135deg, #6D28D9 0%, #818CF8 100%)"
+              "seriesId": null
             }
 
             字段规则：
@@ -321,7 +362,6 @@ public sealed partial class ArticleGenerationService(
             {{categoriesText}}
             - seriesId：高度匹配则返回对应整数 ID，否则返回 null：
             {{seriesText}}
-            - coverColor：CSS linear-gradient 颜色值
 
             文章内容：
             {{Truncate(content, 3000)}}
@@ -336,20 +376,7 @@ public sealed partial class ArticleGenerationService(
                 ],
                 cancellationToken: cancellationToken);
 
-            var raw = response.Text.Trim();
-            if (raw.StartsWith("```", StringComparison.Ordinal))
-            {
-                var start = raw.IndexOf('{');
-                var end = raw.LastIndexOf('}');
-                if (start >= 0 && end > start)
-                {
-                    raw = raw[start..(end + 1)];
-                }
-            }
-
-            return string.IsNullOrWhiteSpace(raw)
-                ? null
-                : JsonSerializer.Deserialize<ArticleMetadata>(raw, JsonOptions);
+            return ParseMetadataJson(response.Text);
         }
         catch (Exception ex)
         {
@@ -358,17 +385,50 @@ public sealed partial class ArticleGenerationService(
         }
     }
 
-    private async Task<IReadOnlyList<OptionRow>> LoadOptionsAsync(
-        string qualifiedTable,
-        string orderBy,
-        CancellationToken cancellationToken)
+    internal static ArticleMetadata? ParseMetadataJson(string? rawResponse)
+    {
+        if (string.IsNullOrWhiteSpace(rawResponse))
+        {
+            return null;
+        }
+
+        var raw = rawResponse.Trim();
+        if (raw.StartsWith("```", StringComparison.Ordinal))
+        {
+            var start = raw.IndexOf('{');
+            var end = raw.LastIndexOf('}');
+            if (start >= 0 && end > start)
+            {
+                raw = raw[start..(end + 1)];
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(raw)
+            ? null
+            : JsonSerializer.Deserialize<ArticleMetadata>(raw, JsonOptions);
+    }
+
+    private async Task<IReadOnlyList<OptionRow>> LoadCategoriesAsync(CancellationToken cancellationToken)
     {
         await using var conn = connectionFactory.CreateConnection();
         await conn.OpenAsync(cancellationToken);
 
         var rows = await conn.QueryAsync<OptionRow>(
             new CommandDefinition(
-                $"SELECT id, name, description FROM {qualifiedTable} WHERE is_del = false ORDER BY {orderBy};",
+                "SELECT id, name FROM blog.categories WHERE is_del = false ORDER BY sort ASC, id ASC;",
+                cancellationToken: cancellationToken));
+
+        return rows.ToList();
+    }
+
+    private async Task<IReadOnlyList<OptionRow>> LoadSeriesAsync(CancellationToken cancellationToken)
+    {
+        await using var conn = connectionFactory.CreateConnection();
+        await conn.OpenAsync(cancellationToken);
+
+        var rows = await conn.QueryAsync<OptionRow>(
+            new CommandDefinition(
+                "SELECT id, name, description FROM blog.series WHERE is_del = false ORDER BY created_at ASC, id ASC;",
                 cancellationToken: cancellationToken));
 
         return rows.ToList();
@@ -383,8 +443,6 @@ public sealed partial class ArticleGenerationService(
         {
             var defaultCategory = Category.Create(
                 name: "技术分享",
-                description: "Default category created automatically for AI-generated articles.",
-                icon: "Sparkles",
                 sort: 1,
                 utcNow: timeProvider.GetUtcNow());
 
@@ -513,7 +571,7 @@ public sealed partial class ArticleGenerationService(
         public string Description { get; init; } = string.Empty;
     }
 
-    private sealed class ArticleMetadata
+    internal sealed class ArticleMetadata
     {
         [JsonPropertyName("title")]
         public string Title { get; set; } = string.Empty;
@@ -529,8 +587,5 @@ public sealed partial class ArticleGenerationService(
 
         [JsonPropertyName("seriesId")]
         public long? SeriesId { get; set; }
-
-        [JsonPropertyName("coverColor")]
-        public string CoverColor { get; set; } = string.Empty;
     }
 }

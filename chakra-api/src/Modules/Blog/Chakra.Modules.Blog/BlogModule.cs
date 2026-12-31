@@ -4,6 +4,7 @@ using Chakra.BuildingBlocks.Infrastructure.Extensions;
 using Chakra.BuildingBlocks.Web.Modularity;
 using Chakra.Modules.Blog.Infrastructure.Ai;
 using Chakra.Modules.Blog.Infrastructure.Persistence;
+using Chakra.Modules.Blog.Infrastructure.Seeding;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,7 +12,7 @@ namespace Chakra.Modules.Blog;
 
 /// <summary>
 /// Blog content module registration (<c>Order = 100</c>, <c>Schema = blog</c>).
-/// Exposes public read endpoints, lightweight counters, and an optional background AI article generator.
+/// Exposes public read endpoints, admin CRUD endpoints, lightweight counters, and an optional AI article generator.
 /// </summary>
 public sealed class BlogModule : IWebChakraModule
 {
@@ -34,6 +35,8 @@ public sealed class BlogModule : IWebChakraModule
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IModuleMigrationProvider, BlogMigrationProvider>();
+        services.AddSingleton<IPermissionDefinitionProvider, BlogPermissionProvider>();
+        services.AddSingleton<IMenuSeedProvider, BlogMenuSeedProvider>();
         services.AddChakraDbContext<BlogDbContext>();
 
         services.Configure<AISettings>(configuration.GetSection(AISettings.SectionName));
