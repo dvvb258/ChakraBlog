@@ -15,6 +15,8 @@ import GenericReportViewerPage from '@/modules/reports/viewer';
 import { useAuthStore } from '@/stores/auth-store';
 import { MenuType, type MenuTreeNodeDto } from '@/types/api';
 
+const ArticleEditorPage = React.lazy(() => import('@/modules/blog/articles/editor'));
+
 function flattenPageMenus(nodes: MenuTreeNodeDto[]): MenuTreeNodeDto[] {
   const pages: MenuTreeNodeDto[] = [];
   const walk = (list: MenuTreeNodeDto[]) => {
@@ -162,6 +164,26 @@ export function AppRouter() {
           })}
 
           <Route path="/reports/viewer" element={<GenericReportViewerPage />} />
+          <Route
+            path="/blog/articles/new"
+            element={
+              <RequirePermissionRoute permission="blog:article:manage">
+                <React.Suspense fallback={<PageFallback />}>
+                  <ArticleEditorPage />
+                </React.Suspense>
+              </RequirePermissionRoute>
+            }
+          />
+          <Route
+            path="/blog/articles/:id/edit"
+            element={
+              <RequirePermissionRoute permission="blog:article:manage">
+                <React.Suspense fallback={<PageFallback />}>
+                  <ArticleEditorPage />
+                </React.Suspense>
+              </RequirePermissionRoute>
+            }
+          />
 
           <Route
             path="*"

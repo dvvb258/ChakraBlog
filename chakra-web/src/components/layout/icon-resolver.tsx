@@ -1,15 +1,19 @@
 import {
+  BookOpen,
   CircleDot,
   FileText,
   Folder,
   History,
   KeyRound,
+  Layers,
   LayoutDashboard,
   ListTree,
   Menu,
+  Newspaper,
   Settings,
   Shield,
   SlidersHorizontal,
+  Tags,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,6 +39,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
   audit: History,
   key: KeyRound,
   folder: Folder,
+  'book-open': BookOpen,
+  newspaper: Newspaper,
+  tags: Tags,
+  layers: Layers,
 };
 
 export function MenuIcon({ name, className }: { name?: string | null; className?: string }) {

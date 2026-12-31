@@ -100,6 +100,7 @@ export default function AuditLogsPage() {
       {
         accessorKey: 'username',
         header: 'Actor',
+        meta: { className: 'hidden xl:table-cell' },
         cell: ({ row }) => (
           <div className="text-xs">
             <div className="font-medium">{row.original.username || 'system'}</div>
@@ -114,7 +115,7 @@ export default function AuditLogsPage() {
           row.original.isSuccess ? (
             <Badge variant="default" className="whitespace-nowrap">Success</Badge>
           ) : (
-            <Badge variant="destructive" className="max-w-[140px] truncate" title={row.original.errorCode || 'Failed'}>
+            <Badge variant="destructive" className="whitespace-nowrap" title={row.original.errorCode || 'Failed'}>
               {row.original.errorCode || 'Failed'}
             </Badge>
           ),
@@ -122,11 +123,13 @@ export default function AuditLogsPage() {
       {
         accessorKey: 'durationMs',
         header: 'Duration',
+        meta: { className: 'hidden lg:table-cell' },
         cell: ({ row }) => <span className="font-mono text-xs tabular-nums">{row.original.durationMs}ms</span>,
       },
       {
         accessorKey: 'traceId',
         header: 'Trace ID',
+        meta: { className: 'hidden xl:table-cell' },
         cell: ({ row }) =>
           row.original.traceId ? (
             <button
@@ -146,6 +149,10 @@ export default function AuditLogsPage() {
         id: 'actions',
         header: '',
         enableHiding: false,
+        meta: {
+          headerClassName: 'sticky right-0 border-l border-border/50 bg-muted',
+          cellClassName: 'sticky right-0 border-l border-border/50 bg-card',
+        },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Button variant="ghost" size="sm" className="px-2" onClick={() => setDetailId(row.original.id)}>

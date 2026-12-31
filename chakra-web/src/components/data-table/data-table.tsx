@@ -10,6 +10,16 @@ import {
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
+
+declare module '@tanstack/react-table' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData, TValue> {
+    className?: string;
+    headerClassName?: string;
+    cellClassName?: string;
+  }
+}
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -166,11 +176,14 @@ export function DataTable<TData>({
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const meta = header.column.columnDef.meta;
+                  return (
+                    <TableHead key={header.id} className={cn(meta?.className, meta?.headerClassName)}>
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  );
+                })}
               </TableRow>
             ))}
           </TableHeader>
@@ -178,8 +191,8 @@ export function DataTable<TData>({
             {isLoading ? (
               Array.from({ length: Math.min(pageSize, 6) }).map((_, i) => (
                 <TableRow key={`skeleton-${i}`}>
-                  {mergedColumns.map((_, cIdx) => (
-                    <TableCell key={cIdx}>
+                  {table.getVisibleFlatColumns().map((col) => (
+                    <TableCell key={col.id} className={cn(col.columnDef.meta?.className, col.columnDef.meta?.cellClassName)}>
                       <Skeleton className="h-4 w-full max-w-[160px]" />
                     </TableCell>
                   ))}
@@ -194,9 +207,14 @@ export function DataTable<TData>({
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const meta = cell.column.columnDef.meta;
+                    return (
+                      <TableCell key={cell.id} className={cn(meta?.className, meta?.cellClassName)}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             )}
